@@ -98,7 +98,7 @@ export function AgreeFinish({
         <Button
           type="button"
           fullWidth
-          disabled={!canFinish}
+          disabled={!canFinish || isLoading}
           loading={isLoading}
           onClick={onFinish}
         >

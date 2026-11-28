@@ -56,7 +56,7 @@ export default function SignInPage({ redirectTo }: { redirectTo?: string }) {
 
           router.push(
             response.tokens.user.accessType === "BUYER"
-              ? reviewReturnPath(redirectTo) ||
+              ? (redirectTo === "/buyer-dashboard/requests" ? redirectTo : reviewReturnPath(redirectTo)) ||
                   getDashboardRoute(response.tokens.user)
               : getDashboardRoute(response.tokens.user),
           );

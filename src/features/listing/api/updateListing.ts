@@ -1,6 +1,7 @@
 import { apiFetch } from "@/src/lib/api/client";
 
 export type UpdateListingData = {
+  coverageSuburb?: string;
   pricingType?: "PAID" | "FREE";
   rateAmount?: number | null;
   availability?: string;

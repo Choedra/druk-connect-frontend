@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceLocation, whatsAppEnquiryUrl } from "@/src/features/listing/utils/serviceContact";
 import { ProfileAvatar } from "@/src/features/profile/ProfileAvatar";
 
 import { formatAvailabilityDays } from "../../listing/utils/availability";
@@ -109,10 +110,10 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-                {listing.city && (
+                {serviceLocation(listing) && (
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
-                    {listing.city}
+                    {serviceLocation(listing)}
                   </span>
                 )}
 
@@ -151,52 +152,12 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
               </p>
             </section>
 
-            {/* Details */}
-            {/* <section className="border-t border-line py-7">
+            <section className="border-t border-line py-7">
               <SectionHeading>Service details</SectionHeading>
-
-              <div className="grid sm:grid-cols-2 sm:gap-x-10">
-                <DetailRow label="Cuisine" value={listing.cuisine} />
-
-                <DetailRow
-                  label="Minimum order"
-                  value={String(listing.minimumOrder)}
-                />
-
-                <DetailRow label="Serves" value={String(listing.serves)} />
-
-                <DetailRow
-                  label="Availability"
-                  value={formatAvailability(listing.availability)}
-                />
-
-                <DetailRow
-                  label="Pricing"
-                  value={
-                    listing.pricingType === "FREE"
-                      ? "Free"
-                      : `${listing.currencyCode} ${listing.rateAmount?.toFixed(2) ?? "Contact provider"}`
-                  }
-                />
-              </div>
-
-              {listing.dietaryOptions.length > 0 && (
-                <div className="mt-5">
-                  <span className="text-sm text-muted">Dietary options</span>
-
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {listing.dietaryOptions.map((option) => (
-                      <span
-                        key={option}
-                        className="rounded-md border border-line bg-background px-2.5 py-1 text-xs font-medium text-muted"
-                      >
-                        {option}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </section> */}
+              <DetailRow label="Location" value={serviceLocation(listing) || "Not specified"} />
+              <DetailRow label="Coverage suburb" value={listing.coverageSuburb || "Not specified"} />
+              <DetailRow label="Service type" value={listing.serviceType} />
+            </section>
 
             {/* Availability */}
             <section className="border-t border-line py-8">
@@ -309,7 +270,7 @@ function useWhatsAppContact(listing: ListingDetails) {
     }
 
     if (listing.lister.whatsappLink) {
-      window.open(listing.lister.whatsappLink, "_blank", "noopener,noreferrer");
+      window.open(whatsAppEnquiryUrl(listing, window.location.origin)!, "_blank", "noopener,noreferrer");
       if (user?.accessType === "BUYER") {
         setError("");
         void recordReviewContact(listing.id)
@@ -669,7 +630,6 @@ function ProviderStat({ value, label }: { value: string; label: string }) {
 }
 
 // Used by the "Service details" section that is currently commented out above.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-6 border-b border-line py-3.5">
@@ -681,14 +641,12 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 }
 
 function ReviewCard({ review }: { review: ListingReview }) {
-  const name = review.reviewerName ?? "Anonymous";
+  const name = review.reviewer?.trim() || review.reviewerName?.trim() || "Community member";
   return (
     <article className="rounded-2xl border border-line p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-canvas text-xs font-bold text-muted">
-            {getInitials(name) || "?"}
-          </span>
+          <ProfileAvatar name={name} imageUrl={review.profileImageUrl} className="h-9 w-9 text-xs" />
           <div>
             <p className="text-sm font-semibold">{name}</p>
             {typeof review.rating === "number" && (
@@ -697,9 +655,9 @@ function ReviewCard({ review }: { review: ListingReview }) {
           </div>
         </div>
 
-        {review.createdAt && (
+        {(review.submittedAt || review.createdAt) && (
           <span className="text-xs text-muted">
-            {formatDate(review.createdAt)}
+            {formatDate((review.submittedAt || review.createdAt)!)}
           </span>
         )}
       </div>
@@ -775,19 +733,10 @@ function getImageUrl(imageUrl: string) {
   return `${process.env.NEXT_PUBLIC_BACKEND_URL}${imageUrl}`;
 }
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 function getReviewKey(review: ListingReview, index: number) {
   return (
-    review.id ??
-    `${review.reviewerName ?? "review"}-${review.createdAt ?? index}`
+    review.reviewId ?? review.id ??
+    `${review.reviewer ?? review.reviewerName ?? "review"}-${review.submittedAt ?? review.createdAt ?? index}`
   );
 }
 

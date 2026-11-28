@@ -139,8 +139,8 @@ export default function VouchRecoveryPage() {
               {query.length >= 2 && buyers.data?.buyers?.map((buyer) => (
                 <div key={buyer.userId} className="flex flex-wrap items-center justify-between gap-3 border-t border-line-strong py-3">
                   <div className="flex min-w-0 items-center gap-3"><ProfileAvatar name={`${buyer.firstName} ${buyer.lastName}`} imageUrl={buyer.profileImageUrl} className="h-10 w-10 text-sm" /><div className="min-w-0"><p>{buyer.firstName} {buyer.lastName}</p><p className="break-all text-sm text-muted">{buyer.email || "Email private"}</p></div></div>
-                  <Button disabled={request.isPending || buyer.alreadyVouched || buyer.requestPending || pendingBuyerIds.includes(buyer.userId)} onClick={() => { resetFeedback(); request.mutate(buyer.userId); }}>
-                    {buyer.alreadyVouched ? "Already Vouched" : buyer.requestPending || pendingBuyerIds.includes(buyer.userId) ? "Request Pending" : request.isPending && request.variables === buyer.userId ? "Sending…" : "Request Vouch"}
+                  <Button disabled={request.isPending || buyer.withdrawnBefore || buyer.alreadyVouched || buyer.requestPending || pendingBuyerIds.includes(buyer.userId)} onClick={() => { resetFeedback(); request.mutate(buyer.userId); }}>
+                    {buyer.withdrawnBefore ? "Previously withdrawn" : buyer.alreadyVouched ? "Already Vouched" : buyer.requestPending || pendingBuyerIds.includes(buyer.userId) ? "Request Pending" : request.isPending && request.variables === buyer.userId ? "Sending…" : "Request Vouch"}
                   </Button>
                 </div>
               ))}

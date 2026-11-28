@@ -49,6 +49,7 @@ export default function NewListingPage() {
       suburb: formData.get("suburb") as string,
       state: formData.get("state") as string,
       postcode: formData.get("postcode") as string,
+      coverageSuburb: String(formData.get("coverageSuburb") || "").trim(),
       description: formData.get("description") as string,
       serviceType: formData.get("serviceType") as string,
       dietaryOptions,
@@ -227,6 +228,12 @@ export default function NewListingPage() {
                   placeholder="e.g. 2150"
                   required
                 />
+
+                <div>
+                  <label htmlFor="coverageSuburb" className="text-sm font-semibold text-ink">Coverage suburb</label>
+                  <input id="coverageSuburb" name="coverageSuburb" maxLength={500} placeholder="e.g. QLD, Sydney, Parramatta" className="mt-2 h-11 w-full rounded-md border border-line bg-background px-3.5 text-sm text-ink outline-none focus:border-brand" />
+                  <p className="mt-2 text-xs text-muted">Enter the suburbs, cities or states where you provide this service.</p>
+                </div>
 
                 <TextAreaField
                   label="Description"

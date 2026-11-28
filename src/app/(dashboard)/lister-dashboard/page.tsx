@@ -20,8 +20,8 @@ export default function DashboardPage() {
   const formatNumber = (value: number | undefined) =>
     value === undefined ? "—" : value.toLocaleString();
 
-  const formatRating = (value: number | undefined) =>
-    value === undefined ? "—" : value.toFixed(1);
+  const formatRating = (value: number | null | undefined) =>
+    value == null ? "—" : value.toFixed(1);
 
   return (
     <div className="space-y-10">
@@ -125,7 +125,7 @@ export default function DashboardPage() {
             <ul className="grid gap-5 sm:grid-cols-2">
               {recentListings.map((listing) => (
                 <li key={listing.id}>
-                  <ListingCard listing={{ ...listing, cuisine: "", listerName: "" }} />
+                  <ListingCard listing={{ ...listing, listerName: "" }} />
                 </li>
               ))}
             </ul>

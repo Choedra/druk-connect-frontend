@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceLocation, whatsAppEnquiryUrl } from "@/src/features/listing/utils/serviceContact";
 import { ProfileAvatar } from "@/src/features/profile/ProfileAvatar";
 
 import { formatAvailabilityDays } from "../../listing/utils/availability";
@@ -400,7 +401,7 @@ function ServiceHeader({ listing }: { listing: ListingDetails }) {
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <MapPin className="h-3.5 w-3.5 text-faint" />
-          {listing.city}
+          {serviceLocation(listing)}
         </span>
 
         <span className="inline-flex items-center gap-1.5">
@@ -441,14 +442,9 @@ function ServiceDetailsSection({ listing }: { listing: ListingDetails }) {
       <SectionHeading>Service details</SectionHeading>
 
       <div className="grid sm:grid-cols-2 sm:gap-x-10">
-        <DetailRow label="Cuisine" value={listing.cuisine || "—"} />
-
-        <DetailRow
-          label="Minimum order"
-          value={String(listing.minimumOrder ?? "—")}
-        />
-
-        <DetailRow label="Serves" value={String(listing.serves ?? "—")} />
+        <DetailRow label="Location" value={serviceLocation(listing) || "Not specified"} />
+        <DetailRow label="Coverage suburb" value={listing.coverageSuburb || "Not specified"} />
+        <DetailRow label="Service type" value={listing.serviceType} />
 
         <DetailRow
           label="Availability"
@@ -688,7 +684,7 @@ function ProviderCard({
   const handleWhatsAppClick = () => {
     if (!lister.whatsappLink) return;
 
-    window.open(lister.whatsappLink, "_blank", "noopener,noreferrer");
+    window.open(whatsAppEnquiryUrl(listing, window.location.origin)!, "_blank", "noopener,noreferrer");
     onContact();
   };
 
@@ -1054,12 +1050,14 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 }
 
 function ReviewCard({ review }: { review: ListingReview }) {
+  const name = review.reviewer?.trim() || review.reviewerName?.trim() || "Community member";
   return (
     <article className="border-b border-line py-5 last:border-b-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
+          <ProfileAvatar name={name} imageUrl={review.profileImageUrl} className="h-9 w-9 text-xs" />
           <span className="text-sm font-semibold text-ink">
-            {review.reviewerName ?? "Anonymous"}
+            {name}
           </span>
 
           {typeof review.rating === "number" && (
@@ -1071,9 +1069,9 @@ function ReviewCard({ review }: { review: ListingReview }) {
           )}
         </div>
 
-        {review.createdAt && (
+        {(review.submittedAt || review.createdAt) && (
           <span className="text-xs text-faint">
-            {formatDate(review.createdAt)}
+            {formatDate((review.submittedAt || review.createdAt)!)}
           </span>
         )}
       </div>
@@ -1157,8 +1155,8 @@ function getImageUrl(imageUrl: string) {
 
 function getReviewKey(review: ListingReview, index: number) {
   return (
-    review.id ??
-    `${review.reviewerName ?? "review"}-${review.createdAt ?? index}`
+    review.reviewId ?? review.id ??
+    `${review.reviewer ?? review.reviewerName ?? "review"}-${review.submittedAt ?? review.createdAt ?? index}`
   );
 }
 

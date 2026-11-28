@@ -10,6 +10,7 @@ type Props = { listing: Listing; isUpdating: boolean; error?: string; onClose: (
 const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
 export function EditListingModal({ listing, isUpdating, error, onClose, onSubmit }: Props) {
+  const [coverageSuburb, setCoverageSuburb] = useState(listing.coverageSuburb || "");
   const [pricingType, setPricingType] = useState(listing.pricingType);
   const [rateAmount, setRateAmount] = useState(listing.rateAmount?.toString() ?? "");
   const [availability, setAvailability] = useState(() => availabilityDays(listing.availability));
@@ -28,7 +29,7 @@ export function EditListingModal({ listing, isUpdating, error, onClose, onSubmit
     if (!availability.length) { setValidationError("Select at least one available day."); return; }
     if (pricingType === "PAID" && (!Number.isFinite(Number(rateAmount)) || Number(rateAmount) <= 0)) { setValidationError("Enter a rate amount greater than zero for a paid listing."); return; }
     if (retainedIds.length + uploads.length < 1 || retainedIds.length + uploads.length > 5) { setValidationError("Keep between 1 and 5 listing images."); return; }
-    onSubmit({ pricingType, rateAmount: pricingType === "FREE" ? null : Number(rateAmount), availability: availability.join(","), retainedImageIds: retainedIds, images: uploads });
+    onSubmit({ coverageSuburb: coverageSuburb.trim(), pricingType, rateAmount: pricingType === "FREE" ? null : Number(rateAmount), availability: availability.join(","), retainedImageIds: retainedIds, images: uploads });
   }
   return <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={event => { if (event.target === event.currentTarget && !isUpdating) onClose(); }}>
     <div role="dialog" aria-modal="true" aria-labelledby="edit-listing-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-line bg-surface shadow-xl">
@@ -37,6 +38,7 @@ export function EditListingModal({ listing, isUpdating, error, onClose, onSubmit
         <fieldset disabled={isUpdating} className="space-y-6 p-6">
           <div><label htmlFor="edit-pricing" className="text-sm font-medium">Pricing</label><select id="edit-pricing" value={pricingType} onChange={event => setPricingType(event.target.value as "PAID" | "FREE")} className="mt-2 w-full rounded-md border border-line p-3"><option value="PAID">Paid</option><option value="FREE">Free</option></select></div>
           {pricingType === "PAID" && <div><label htmlFor="edit-rate" className="text-sm font-medium">Rate amount ({listing.currencyCode})</label><input id="edit-rate" type="number" min="0.01" max="99999999.99" step="0.01" required value={rateAmount} onChange={event => setRateAmount(event.target.value)} className="mt-2 w-full rounded-md border border-line p-3" /></div>}
+          <div><label htmlFor="edit-coverage" className="text-sm font-medium">Coverage suburb</label><input id="edit-coverage" value={coverageSuburb} maxLength={500} placeholder="e.g. QLD, Sydney, Parramatta" onChange={event => setCoverageSuburb(event.target.value)} className="mt-2 w-full rounded-md border border-line p-3" /><p className="mt-2 text-xs text-muted">Enter the areas where you provide this service.</p></div>
           <AvailabilityDaysField value={availability} onChange={setAvailability} />
           <div className="space-y-3"><h3 className="text-sm font-medium">Listing images</h3><p className="text-xs text-muted">Keep 1–5 images. Replace an unwanted image or remove it and upload a new one. Images are saved when you click Save changes.</p>
             <div className="grid grid-cols-2 gap-3">{listing.images.map(image => <div key={image.imageId} className={`rounded-md border border-line p-2 ${retainedIds.includes(image.imageId) ? "" : "opacity-50"}`}>

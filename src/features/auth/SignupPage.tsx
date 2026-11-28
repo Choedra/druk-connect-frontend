@@ -1,5 +1,10 @@
 "use client";
 
+import { useAuthStore } from "./store/authStore";
+import { useVouchRecoveryStore } from "./store/vouchRecoveryStore";
+import { useLogin } from "./hooks/useLogin";
+import { useQueryClient } from "@tanstack/react-query";
+import { getDashboardRoute } from "@/src/shared/routes/getDashboardRoute";
 import { useState } from "react";
 
 import { useEmailVerification } from "./hooks/useEmailVerification";
@@ -44,6 +49,9 @@ const INITIAL_STEP = 1;
 
 export default function SignupPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const finishSignIn = useLogin();
+  const [finishError, setFinishError] = useState("");
   const searchParams = useSearchParams();
 
   const roleParam = searchParams.get("role");
@@ -172,14 +180,32 @@ export default function SignupPage() {
     );
   };
 
-  const handleFinish = () => {
-    if (role === "BUYER") {
-      router.replace("/buyer-dashboard");
-      return;
-    }
-
-    if (role === "LISTER") {
-      router.replace("/lister-dashboard");
+  const handleFinish = async () => {
+    if (finishSignIn.isPending || !userId) return;
+    setFinishError("");
+    try {
+      const response = await finishSignIn.mutateAsync({
+        identifier: signupData.email,
+        password: signupData.password,
+      });
+      if (response.loginStatus === "VOUCH_REQUIRED") {
+        useAuthStore.getState().clearSession();
+        useVouchRecoveryStore.getState().start(response);
+        router.replace("/auth/vouch-recovery");
+        return;
+      }
+      if (!response.tokens?.accessToken || !response.tokens?.refreshToken || response.tokens.user.id !== userId) {
+        throw new Error("Unable to finish signing in. Please try again.");
+      }
+      // Clear any previous account's cached data before opening the new dashboard.
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      useVouchRecoveryStore.getState().clear();
+      useAuthStore.getState().setSession(response.tokens);
+      setSignupData(current => ({ ...current, password: "" }));
+      router.replace(getDashboardRoute(response.tokens.user));
+    } catch (error) {
+      setFinishError(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
     }
   };
 
@@ -239,14 +265,16 @@ export default function SignupPage() {
                 <MemberVouch userId={userId} onNext={goToNextStep} />
               )}
 
+              {finishError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-700">{finishError}</p>}
+
               {/* STEP 3 — Buyer Finish */}
               {step === 3 && role === "BUYER" && (
-                <AgreeFinish onFinish={handleFinish} role={role} />
+                <AgreeFinish onFinish={handleFinish} role={role} isLoading={finishSignIn.isPending} />
               )}
 
               {/* STEP 4 — Lister Finish */}
               {step === 4 && role === "LISTER" && (
-                <AgreeFinish onFinish={handleFinish} role={role} />
+                <AgreeFinish onFinish={handleFinish} role={role} isLoading={finishSignIn.isPending} />
               )}
             </div>
           </div>

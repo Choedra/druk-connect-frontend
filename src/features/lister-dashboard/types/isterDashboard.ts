@@ -3,7 +3,7 @@ export interface ListerDashboardResponse {
   activeListings: number;
   inactiveListings: number;
   totalListingViews: number;
-  averageRating: number;
+  averageRating: number | null;
   approvedReviewCount: number;
   activeVouchCount: number;
   servicesAvailedCount: number;

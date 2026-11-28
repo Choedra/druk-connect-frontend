@@ -7,6 +7,7 @@ export interface VouchCountResponse {
 }
 
 export interface VouchUserSearchResponse {
+  withdrawnBefore?: boolean;
   profileImageUrl?: string | null;
   userId: string;
   firstName: string;

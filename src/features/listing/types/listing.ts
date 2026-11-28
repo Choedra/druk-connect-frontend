@@ -4,6 +4,7 @@ export type CreateListingData = {
   suburb: string;
   state: string;
   postcode: string;
+  coverageSuburb?: string | null;
   description: string;
   serviceType: string;
   dietaryOptions: string[];
@@ -19,6 +20,7 @@ export type CreateListingResponse = {
   suburb: string;
   state: string;
   postcode: string;
+  coverageSuburb?: string | null;
   description: string;
   serviceType: string;
   dietaryOptions: string[];
@@ -40,6 +42,7 @@ export type Listing = {
   suburb: string;
   state: string;
   postcode: string;
+  coverageSuburb?: string | null;
   serviceType: string;
   availability: string;
   pricingType: "PAID" | "FREE";
@@ -61,7 +64,6 @@ export type ListingSearchResult = {
   listingCategory: string;
   suburb: string;
   state: string;
-  cuisine: string;
   serviceType: string;
   availability: string;
   pricingType: "PAID" | "FREE";
@@ -114,6 +116,11 @@ export type ListingLister = {
 };
 
 export type ListingReview = {
+  reviewId?: string;
+  reviewerUserId?: string;
+  reviewer?: string;
+  submittedAt?: string;
+  profileImageUrl?: string | null;
   id?: string;
   rating?: number;
   comment?: string;
@@ -125,12 +132,12 @@ export type ListingDetails = {
   id: string;
   listingTitle: string;
   listingCategory: string;
-  city: string;
+  suburb: string;
+  state: string;
+  postcode: string;
+  coverageSuburb?: string | null;
   description: string;
-  cuisine: string;
   serviceType: string;
-  minimumOrder: number;
-  serves: number;
   dietaryOptions: string[];
   availability: string;
   pricingType: "PAID" | "FREE";
