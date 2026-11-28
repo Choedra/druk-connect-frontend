@@ -23,6 +23,7 @@ export interface SentVouchRequest {
   respondedAt: string | null;
 }
 export interface VouchCandidate {
+  withdrawnBefore: boolean;
   userId: string;
   name: string;
   profileImageUrl: string | null;

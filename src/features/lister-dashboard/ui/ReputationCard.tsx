@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Star } from "lucide-react";
 
 type ReputationCardProps = {
-  averageRating?: number;
+  averageRating?: number | null;
   reviewCount?: number;
   vouchCount?: number;
   loading?: boolean;
@@ -10,8 +10,8 @@ type ReputationCardProps = {
 
 /** The lister's trust signals, from the lister dashboard data. */
 export function ReputationCard({ averageRating, reviewCount, vouchCount, loading }: ReputationCardProps) {
-  const show = (value: number | undefined, digits = 0) =>
-    loading || value === undefined ? "—" : value.toFixed(digits);
+  const show = (value: number | null | undefined, digits = 0) =>
+    loading || value == null ? "—" : value.toFixed(digits);
 
   return (
     <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-6">

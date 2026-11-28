@@ -136,9 +136,7 @@ export default function DashboardPage() {
             <ul className="grid gap-5 sm:grid-cols-2">
               {recentListings.map((listing) => (
                 <li key={listing.id}>
-                  <ListingCard
-                    listing={{ ...listing, cuisine: "", listerName: "" }}
-                  />
+                    <ListingCard listing={{ ...listing, listerName: "" }} />
                 </li>
               ))}
             </ul>

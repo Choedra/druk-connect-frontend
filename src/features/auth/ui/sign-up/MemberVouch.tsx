@@ -88,7 +88,7 @@ export function MemberVouch({ userId, onNext }: MemberVouchProps) {
       (item) => item.userId === member.userId,
     );
 
-    if (alreadyPending || isRequestingVouch) {
+    if (member.withdrawnBefore || alreadyPending || isRequestingVouch) {
       return;
     }
 
@@ -366,7 +366,7 @@ export function MemberVouch({ userId, onNext }: MemberVouchProps) {
                   );
 
                   const cannotRequest =
-                    alreadyPending || isRequestingVouch;
+                    member.withdrawnBefore || alreadyPending || isRequestingVouch;
 
                   return (
                     <li
@@ -393,7 +393,9 @@ export function MemberVouch({ userId, onNext }: MemberVouchProps) {
                         onClick={() => handleAskToVouch(member)}
                         className="shrink-0 rounded-lg border border-line-strong px-3 py-1.5 text-[12.5px] font-medium text-ink transition hover:border-brand hover:bg-brand-tint hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {alreadyPending
+                        {member.withdrawnBefore
+                          ? "Previously withdrawn"
+                          : alreadyPending
                           ? "Request sent"
                           : isRequestingVouch
                             ? "Sending..."
