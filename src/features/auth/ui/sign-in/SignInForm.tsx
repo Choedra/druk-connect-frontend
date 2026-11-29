@@ -116,7 +116,7 @@ export function SignInForm({
             <Label htmlFor="password">Password</Label>
 
             <Link
-              href="/forgot-password"
+              href="/auth/forgot-password"
               className="text-[12.5px] font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition hover:decoration-ink"
             >
               Forgot password?
