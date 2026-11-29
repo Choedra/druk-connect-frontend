@@ -12,7 +12,7 @@ import { useAuthStore } from "./store/authStore";
 import { reviewReturnPath } from "@/src/shared/routes/reviewReturnPath";
 import { getDashboardRoute } from "@/src/shared/routes/getDashboardRoute";
 
-export default function SignInPage({ redirectTo }: { redirectTo?: string }) {
+export default function SignInPage({ redirectTo, passwordReset = false }: { redirectTo?: string; passwordReset?: boolean }) {
   const router = useRouter();
 
   const completionNotice = useVouchRecoveryStore(
@@ -100,6 +100,7 @@ export default function SignInPage({ redirectTo }: { redirectTo?: string }) {
                   We’ll return you to the review form after login.
                 </p>
               )}
+              {passwordReset && <p role="status" className="mb-6 rounded-lg bg-brand-tint p-4 text-sm text-brand">Password reset successfully. Sign in with your new password.</p>}
               {completionNotice && (
                 <p
                   role="status"
