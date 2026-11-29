@@ -22,6 +22,11 @@ export function AgreeFinish({
 
   const canFinish = guidelinesAccepted && termsAccepted;
 
+  const guidelines =
+    role === "LISTER"
+      ? [...GUIDELINES.shared, ...GUIDELINES.lister]
+      : GUIDELINES.shared;
+
   return (
     <div className="animate-step">
       <StepHeading
@@ -30,7 +35,7 @@ export function AgreeFinish({
       />
 
       <ul className="rounded-xl border border-line bg-surface">
-        {GUIDELINES.map((guideline, index) => {
+        {guidelines.map((guideline, index) => {
           const Icon = guideline.icon;
 
           return (

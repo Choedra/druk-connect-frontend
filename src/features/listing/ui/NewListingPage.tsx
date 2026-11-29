@@ -36,7 +36,10 @@ export default function NewListingPage() {
     event.preventDefault();
     setServerError("");
 
-    if (availability.length === 0) { setServerError("Select at least one available day."); return; }
+    if (availability.length === 0) {
+      setServerError("Select at least one available day.");
+      return;
+    }
     const formData = new FormData(event.currentTarget);
 
     const pricingType = formData.get("pricingType") as "PAID" | "FREE";
@@ -230,9 +233,23 @@ export default function NewListingPage() {
                 />
 
                 <div>
-                  <label htmlFor="coverageSuburb" className="text-sm font-semibold text-ink">Coverage suburb</label>
-                  <input id="coverageSuburb" name="coverageSuburb" maxLength={500} placeholder="e.g. QLD, Sydney, Parramatta" className="mt-2 h-11 w-full rounded-md border border-line bg-background px-3.5 text-sm text-ink outline-none focus:border-brand" />
-                  <p className="mt-2 text-xs text-muted">Enter the suburbs, cities or states where you provide this service.</p>
+                  <label
+                    htmlFor="coverageSuburb"
+                    className="text-sm font-semibold text-ink"
+                  >
+                    Coverage suburb
+                  </label>
+                  <input
+                    id="coverageSuburb"
+                    name="coverageSuburb"
+                    maxLength={500}
+                    placeholder="e.g. QLD, Sydney, Parramatta"
+                    className="mt-2 h-11 w-full rounded-md border border-line bg-background px-3.5 text-sm text-ink outline-none focus:border-brand"
+                  />
+                  <p className="mt-2 text-xs text-muted">
+                    Enter the suburbs, cities or states where you provide this
+                    service.
+                  </p>
                 </div>
 
                 <TextAreaField
@@ -244,53 +261,12 @@ export default function NewListingPage() {
               </div>
             </section>
 
-            {/* Service details */}
             <section className="p-6 sm:p-8">
-              <div>
-                <h2 className="text-sm font-semibold text-ink">
-                  Service details
-                </h2>
-
-                <p className="mt-1 text-sm text-muted">
-                  Help customers understand how your service works.
-                </p>
-              </div>
-
-              <div className="mt-6 space-y-6">
-                <div>
-                  <label className="text-sm font-semibold text-ink">
-                    Dietary options
-                  </label>
-
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <CheckboxField
-                      name="dietaryOptions"
-                      value="Vegetarian"
-                      label="Vegetarian"
-                    />
-
-                    <CheckboxField
-                      name="dietaryOptions"
-                      value="Halal"
-                      label="Halal"
-                    />
-
-                    <CheckboxField
-                      name="dietaryOptions"
-                      value="Vegan"
-                      label="Vegan"
-                    />
-
-                    <CheckboxField
-                      name="dietaryOptions"
-                      value="Gluten Free"
-                      label="Gluten Free"
-                    />
-                  </div>
-                </div>
-
-                <AvailabilityDaysField value={availability} onChange={setAvailability} disabled={isPending} />
-              </div>
+              <AvailabilityDaysField
+                value={availability}
+                onChange={setAvailability}
+                disabled={isPending}
+              />
             </section>
 
             {/* Pricing */}
