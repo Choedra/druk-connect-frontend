@@ -2,11 +2,23 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plus, RotateCw, SearchX } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  RotateCw,
+  SearchX,
+} from "lucide-react";
 
-import { ListingCard, ListingCardSkeleton } from "@/src/features/landing-page/ui/ListingCard";
+import {
+  ListingCard,
+  ListingCardSkeleton,
+} from "@/src/features/landing-page/ui/ListingCard";
 import { SearchForm } from "@/src/features/landing-page/ui/SearchForm";
-import { isListingCategory, isListingCity } from "@/src/features/listing/constants/categories";
+import {
+  isListingCategory,
+  isListingCity,
+} from "@/src/features/listing/constants/categories";
 import { useSearchListings } from "@/src/features/listing/hooks/useSearchListings";
 import { FilterBar } from "./ui/FilterBar";
 
@@ -32,7 +44,12 @@ function readFilters(params: URLSearchParams): Filters {
 function buildHref(
   basePath: string,
   current: Filters,
-  changes: { q?: string | null; city?: string | null; category?: string | null; page?: number },
+  changes: {
+    q?: string | null;
+    city?: string | null;
+    category?: string | null;
+    page?: number;
+  },
 ) {
   const next = { ...current, page: 1, ...changes };
   const qs = new URLSearchParams();
@@ -58,10 +75,14 @@ type ServicesPageProps = {
   variant?: "public" | "dashboard";
 };
 
-export default function ServicesPage({ basePath = "/services", variant = "public" }: ServicesPageProps) {
+export default function ServicesPage({
+  basePath = "/services",
+  variant = "public",
+}: ServicesPageProps) {
   const filters = readFilters(useSearchParams());
   const hasFilters = Boolean(filters.q || filters.city || filters.category);
-  const hrefFor = (changes: Parameters<typeof buildHref>[2]) => buildHref(basePath, filters, changes);
+  const hrefFor = (changes: Parameters<typeof buildHref>[2]) =>
+    buildHref(basePath, filters, changes);
   const inDashboard = variant === "dashboard";
 
   const { data, isLoading, isError, isFetching, refetch } = useSearchListings({
@@ -77,24 +98,36 @@ export default function ServicesPage({ basePath = "/services", variant = "public
 
   // In the dashboard the layout already provides <main>, padding and the page width.
   const Wrapper = inDashboard ? "div" : "main";
-  const contentClass = inDashboard ? "py-8" : "mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-10";
+  const contentClass = inDashboard
+    ? "py-8"
+    : "mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-10";
 
   return (
     <Wrapper
       {...(inDashboard ? {} : { id: "main" })}
-      className={inDashboard ? "font-landing text-ink" : "min-h-[70vh] bg-white font-landing text-ink"}
+      className={
+        inDashboard
+          ? "font-landing text-ink"
+          : "min-h-[70vh] bg-white font-landing text-ink"
+      }
     >
       <section className={inDashboard ? "pb-6" : "bg-canvas"}>
-        <div className={inDashboard ? "" : "mx-auto max-w-7xl px-5 pb-8 pt-10 sm:px-8 lg:pt-12"}>
-          <h1 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{headingFor(filters)}</h1>
+        <div
+          className={
+            inDashboard
+              ? ""
+              : "mx-auto max-w-7xl px-5 pb-8 pt-10 sm:px-8 lg:pt-12"
+          }
+        >
+          <h1 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+            {headingFor(filters)}
+          </h1>
           {/* key resets the uncontrolled input when the URL changes */}
           <SearchForm
             key={`${filters.q}-${filters.city}-${filters.category}`}
             action={basePath}
             size="md"
-            showCity={false}
             defaultQuery={filters.q}
-            defaultCity={filters.city}
             category={filters.category}
             className="mt-6 max-w-3xl"
           />
@@ -103,7 +136,6 @@ export default function ServicesPage({ basePath = "/services", variant = "public
 
       <FilterBar
         activeCategory={filters.category}
-        activeCity={filters.city}
         hrefFor={hrefFor}
         variant={inDashboard ? "dashboard" : "public"}
       />
@@ -113,12 +145,17 @@ export default function ServicesPage({ basePath = "/services", variant = "public
           <p className="text-muted" aria-live="polite">
             {!isLoading && !isError && (
               <>
-                <span className="font-semibold text-ink">{total}</span> {total === 1 ? "service" : "services"}
+                <span className="font-semibold text-ink">{total}</span>{" "}
+                {total === 1 ? "service" : "services"}
               </>
             )}
           </p>
           {hasFilters && (
-            <Link href={basePath} scroll={false} className="text-sm font-semibold text-sky hover:underline hover:underline-offset-4">
+            <Link
+              href={basePath}
+              scroll={false}
+              className="text-sm font-semibold text-sky hover:underline hover:underline-offset-4"
+            >
               Clear search and filters
             </Link>
           )}
@@ -127,7 +164,10 @@ export default function ServicesPage({ basePath = "/services", variant = "public
         {isError ? (
           <ErrorState onRetry={() => refetch()} retrying={isFetching} />
         ) : isLoading ? (
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4" aria-busy="true">
+          <ul
+            className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4"
+            aria-busy="true"
+          >
             {Array.from({ length: 8 }).map((_, i) => (
               <li key={i}>
                 <ListingCardSkeleton />
@@ -135,7 +175,12 @@ export default function ServicesPage({ basePath = "/services", variant = "public
             ))}
           </ul>
         ) : listings.length === 0 ? (
-          <EmptyState filters={filters} hrefFor={hrefFor} basePath={basePath} showListCta={!inDashboard} />
+          <EmptyState
+            filters={filters}
+            hrefFor={hrefFor}
+            basePath={basePath}
+            showListCta={!inDashboard}
+          />
         ) : (
           <>
             <ul
@@ -152,16 +197,31 @@ export default function ServicesPage({ basePath = "/services", variant = "public
             </ul>
 
             {data && data.totalPages > 1 && (
-              <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-3">
-                <PageLink href={hrefFor({ page: filters.page - 1 })} disabled={!data.hasPrevious}>
+              <nav
+                aria-label="Pagination"
+                className="mt-12 flex items-center justify-center gap-3"
+              >
+                <PageLink
+                  href={hrefFor({ page: filters.page - 1 })}
+                  disabled={!data.hasPrevious}
+                >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   Previous
                 </PageLink>
                 <span className="px-2 text-sm text-muted">
-                  Page <span className="font-semibold text-ink">{data.currentPage}</span> of{" "}
-                  <span className="font-semibold text-ink">{data.totalPages}</span>
+                  Page{" "}
+                  <span className="font-semibold text-ink">
+                    {data.currentPage}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-ink">
+                    {data.totalPages}
+                  </span>
                 </span>
-                <PageLink href={hrefFor({ page: filters.page + 1 })} disabled={!data.hasNext}>
+                <PageLink
+                  href={hrefFor({ page: filters.page + 1 })}
+                  disabled={!data.hasNext}
+                >
                   Next
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </PageLink>
@@ -169,19 +229,21 @@ export default function ServicesPage({ basePath = "/services", variant = "public
             )}
 
             {!inDashboard && (
-            <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl bg-canvas p-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-muted">
-                <span className="font-semibold text-ink">Offer a service yourself?</span> List it for free and
-                reach the community.
-              </p>
-              <Link
-                href="/auth/signup?role=LISTER"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 font-semibold text-white hover:bg-ink/90"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                List your service
-              </Link>
-            </div>
+              <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl bg-canvas p-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-muted">
+                  <span className="font-semibold text-ink">
+                    Offer a service yourself?
+                  </span>{" "}
+                  List it for free and reach the community.
+                </p>
+                <Link
+                  href="/auth/signup?role=LISTER"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 font-semibold text-white hover:bg-ink/90"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  List your service
+                </Link>
+              </div>
             )}
           </>
         )}
@@ -190,11 +252,23 @@ export default function ServicesPage({ basePath = "/services", variant = "public
   );
 }
 
-function PageLink({ href, disabled, children }: { href: string; disabled: boolean; children: React.ReactNode }) {
-  const className = "inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold";
+function PageLink({
+  href,
+  disabled,
+  children,
+}: {
+  href: string;
+  disabled: boolean;
+  children: React.ReactNode;
+}) {
+  const className =
+    "inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold";
   if (disabled) {
     return (
-      <span aria-disabled="true" className={`${className} cursor-not-allowed text-faint`}>
+      <span
+        aria-disabled="true"
+        className={`${className} cursor-not-allowed text-faint`}
+      >
         {children}
       </span>
     );
@@ -206,7 +280,13 @@ function PageLink({ href, disabled, children }: { href: string; disabled: boolea
   );
 }
 
-function ErrorState({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+function ErrorState({
+  onRetry,
+  retrying,
+}: {
+  onRetry: () => void;
+  retrying: boolean;
+}) {
   return (
     <div className="mt-5 rounded-3xl border border-line bg-canvas px-6 py-16 text-center">
       <p className="text-xl font-bold">Services couldn&apos;t be loaded.</p>
@@ -217,7 +297,10 @@ function ErrorState({ onRetry, retrying }: { onRetry: () => void; retrying: bool
         disabled={retrying}
         className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 font-semibold hover:border-ink/30 disabled:opacity-60"
       >
-        <RotateCw className={`h-4 w-4 ${retrying ? "animate-spin" : ""}`} aria-hidden="true" />
+        <RotateCw
+          className={`h-4 w-4 ${retrying ? "animate-spin" : ""}`}
+          aria-hidden="true"
+        />
         Try again
       </button>
     </div>
@@ -236,7 +319,9 @@ function EmptyState({
   showListCta: boolean;
 }) {
   const where = filters.city ? ` in ${filters.city}` : "";
-  const title = filters.q ? `No results for “${filters.q}”${where}` : `No services${where} yet`;
+  const title = filters.q
+    ? `No results for “${filters.q}”${where}`
+    : `No services${where} yet`;
   const detail = filters.category
     ? `There's nothing in ${filters.category}${where} yet. Try another category or all cities.`
     : "Try fewer words, another category or all cities.";
@@ -249,15 +334,24 @@ function EmptyState({
       <p className="mt-2 max-w-md text-muted">{detail}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {filters.city && (
-          <Link href={hrefFor({ city: null })} className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-ink/30">
+          <Link
+            href={hrefFor({ city: null })}
+            className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-ink/30"
+          >
             Search all cities
           </Link>
         )}
-        <Link href={basePath} className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-ink/30">
+        <Link
+          href={basePath}
+          className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-ink/30"
+        >
           Clear filters
         </Link>
         {showListCta && (
-          <Link href="/auth/signup?role=LISTER" className="rounded-full bg-sky px-5 py-2.5 font-semibold text-white hover:bg-sky-dark">
+          <Link
+            href="/auth/signup?role=LISTER"
+            className="rounded-full bg-sky px-5 py-2.5 font-semibold text-white hover:bg-sky-dark"
+          >
             List your service
           </Link>
         )}

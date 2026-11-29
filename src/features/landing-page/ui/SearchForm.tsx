@@ -1,16 +1,17 @@
 import { MapPin, Search } from "lucide-react";
 
-import { LISTING_CITIES } from "@/src/features/listing/constants/categories";
+import { LISTING_STATES } from "@/src/features/listing/constants/categories";
 
 type SearchFormProps = {
   /** Results page the form submits to. */
   action?: string;
   defaultQuery?: string;
-  defaultCity?: string;
+  /** State code, e.g. "VIC". */
+  defaultState?: string;
   /** Keeps the current category when searching from /services. */
   category?: string;
-  /** Hide the city picker (on /services the city lives in the filter bar). */
-  showCity?: boolean;
+  /** Hide the state picker (on /services the state lives in the filter bar). */
+  showState?: boolean;
   size?: "lg" | "md";
   className?: string;
 };
@@ -22,9 +23,9 @@ type SearchFormProps = {
 export function SearchForm({
   action = "/services",
   defaultQuery = "",
-  defaultCity = "",
+  defaultState = "",
   category,
-  showCity = true,
+  showState = true,
   size = "lg",
   className = "",
 }: SearchFormProps) {
@@ -38,7 +39,9 @@ export function SearchForm({
         lg ? "shadow-[0_24px_60px_-24px_rgba(15,23,42,0.25)]" : ""
       } ${className}`}
     >
-      <label className={`flex flex-1 items-center gap-3 px-4 ${lg ? "py-2.5" : "py-1.5"}`}>
+      <label
+        className={`flex flex-1 items-center gap-3 px-4 ${lg ? "py-2.5" : "py-1.5"}`}
+      >
         <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
         <span className="sr-only">What do you need help with?</span>
         <input
@@ -50,21 +53,29 @@ export function SearchForm({
         />
       </label>
 
-      {showCity ? (
+      {showState ? (
         <label
           className={`flex items-center gap-2 border-t border-line px-4 sm:border-l sm:border-t-0 ${lg ? "py-2.5" : "py-1.5"}`}
         >
           <MapPin className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
-          <span className="sr-only">City</span>
-          <select name="city" defaultValue={defaultCity} className="bg-transparent pr-1 text-base text-ink focus:outline-none">
-            <option value="">All cities</option>
-            {LISTING_CITIES.map((c) => (
-              <option key={c}>{c}</option>
+          <span className="sr-only">State</span>
+          <select
+            name="state"
+            defaultValue={defaultState}
+            className="w-full cursor-pointer truncate bg-transparent pr-1 text-base text-ink focus:outline-none sm:w-36"
+          >
+            <option value="">All states</option>
+            {LISTING_STATES.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
             ))}
           </select>
         </label>
       ) : (
-        defaultCity && <input type="hidden" name="city" value={defaultCity} />
+        defaultState && (
+          <input type="hidden" name="state" value={defaultState} />
+        )
       )}
 
       {category && <input type="hidden" name="category" value={category} />}

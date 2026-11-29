@@ -5,22 +5,35 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, MapPin } from "lucide-react";
 
-import { CATEGORY_META, LISTING_CATEGORIES, LISTING_CITIES } from "@/src/features/listing/constants/categories";
+import {
+  CATEGORY_META,
+  LISTING_CATEGORIES,
+  LISTING_STATES,
+} from "@/src/features/listing/constants/categories";
 
 type FilterBarProps = {
   activeCategory?: string;
-  activeCity?: string;
-  /** Builds a /services URL for a given category / city (and resets the page). */
-  hrefFor: (changes: { category?: string | null; city?: string | null }) => string;
+  /** State code, e.g. "VIC". */
+  activeState?: string;
+  /** Builds a /services URL for a given category / state (and resets the page). */
+  hrefFor: (changes: {
+    category?: string | null;
+    state?: string | null;
+  }) => string;
   /** "dashboard": fits inside the dashboard content column. */
   variant?: "public" | "dashboard";
 };
 
 /**
- * Horizontal filter bar for /services: category chips plus a city dropdown.
+ * Horizontal filter bar for /services: category chips plus a state dropdown.
  * Every option is a real URL, so results are shareable and the back button works.
  */
-export function FilterBar({ activeCategory, activeCity, hrefFor, variant = "public" }: FilterBarProps) {
+export function FilterBar({
+  activeCategory,
+  activeState,
+  hrefFor,
+  variant = "public",
+}: FilterBarProps) {
   const router = useRouter();
   const listRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -46,8 +59,11 @@ export function FilterBar({ activeCategory, activeCity, hrefFor, variant = "publ
       if (active) {
         const outOfView =
           active.offsetLeft < el.scrollLeft ||
-          active.offsetLeft + active.offsetWidth > el.scrollLeft + el.clientWidth;
-        if (outOfView) el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+          active.offsetLeft + active.offsetWidth >
+            el.scrollLeft + el.clientWidth;
+        if (outOfView)
+          el.scrollLeft =
+            active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
       }
       updateEdges();
     };
@@ -65,7 +81,11 @@ export function FilterBar({ activeCategory, activeCity, hrefFor, variant = "publ
 
   const chips = [
     { value: "", label: "All", icon: LayoutGrid },
-    ...LISTING_CATEGORIES.map((c) => ({ value: c, label: c, icon: CATEGORY_META[c].icon })),
+    ...LISTING_CATEGORIES.map((c) => ({
+      value: c,
+      label: c,
+      icon: CATEGORY_META[c].icon,
+    })),
   ];
 
   return (
@@ -78,10 +98,16 @@ export function FilterBar({ activeCategory, activeCity, hrefFor, variant = "publ
     >
       <div
         className={`mx-auto flex flex-col gap-3 px-5 py-3 sm:px-8 lg:flex-row lg:items-center lg:gap-6 ${
-          variant === "dashboard" ? "max-w-[calc(80rem+5rem)] lg:px-10" : "max-w-7xl"
+          variant === "dashboard"
+            ? "max-w-[calc(80rem+5rem)] lg:px-10"
+            : "max-w-7xl"
         }`}
       >
-        <nav aria-label="Categories" className="min-w-0 flex-1" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+        <nav
+          aria-label="Categories"
+          className="min-w-0 flex-1"
+          style={{ maskImage: mask, WebkitMaskImage: mask }}
+        >
           <ul
             ref={listRef}
             onScroll={updateEdges}
@@ -96,7 +122,9 @@ export function FilterBar({ activeCategory, activeCity, hrefFor, variant = "publ
                     scroll={false}
                     aria-current={active ? "page" : undefined}
                     className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${
-                      active ? "border-ink bg-ink text-white" : "border-line text-ink hover:border-ink/30"
+                      active
+                        ? "border-ink bg-ink text-white"
+                        : "border-line text-ink hover:border-ink/30"
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -110,24 +138,33 @@ export function FilterBar({ activeCategory, activeCity, hrefFor, variant = "publ
 
         <label
           className={`relative flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors focus-within:border-sky ${
-            activeCity ? "border-sky bg-sky-soft text-sky" : "border-line text-ink hover:border-ink/30"
+            activeState
+              ? "border-sky bg-sky-soft text-sky"
+              : "border-line text-ink hover:border-ink/30"
           }`}
         >
           <MapPin className="h-4 w-4 opacity-70" aria-hidden="true" />
-          <span className="sr-only">City</span>
+          <span className="sr-only">State</span>
           <select
-            value={activeCity ?? ""}
-            onChange={(e) => router.push(hrefFor({ city: e.target.value || null }), { scroll: false })}
+            value={activeState ?? ""}
+            onChange={(e) =>
+              router.push(hrefFor({ state: e.target.value || null }), {
+                scroll: false,
+              })
+            }
             className="w-full cursor-pointer appearance-none bg-transparent pr-6 focus:outline-none lg:w-auto"
           >
-            <option value="">All cities</option>
-            {LISTING_CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+            <option value="">All states</option>
+            {LISTING_STATES.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.code}
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 opacity-60" aria-hidden="true" />
+          <ChevronDown
+            className="pointer-events-none absolute right-3 h-4 w-4 opacity-60"
+            aria-hidden="true"
+          />
         </label>
       </div>
     </div>

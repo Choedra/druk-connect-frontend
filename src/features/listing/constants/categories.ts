@@ -83,18 +83,61 @@ export const CATEGORY_META: Record<ListingCategory, CategoryMeta> = {
 const FALLBACK_META = CATEGORY_META.Other;
 
 /** Looks up display info for any category string, including unknown ones from older listings. */
-export function getCategoryMeta(category: string | null | undefined): CategoryMeta {
-  return (category && CATEGORY_META[category as ListingCategory]) || FALLBACK_META;
+export function getCategoryMeta(
+  category: string | null | undefined,
+): CategoryMeta {
+  return (
+    (category && CATEGORY_META[category as ListingCategory]) || FALLBACK_META
+  );
 }
 
-export function isListingCategory(value: string | null | undefined): value is ListingCategory {
+export function isListingCategory(
+  value: string | null | undefined,
+): value is ListingCategory {
   return LISTING_CATEGORIES.includes(value as ListingCategory);
 }
 
-export const LISTING_CITIES = ["Melbourne", "Sydney", "Brisbane", "Adelaide", "Perth", "Canberra"] as const;
+export const LISTING_CITIES = [
+  "Melbourne",
+  "Sydney",
+  "Brisbane",
+  "Adelaide",
+  "Perth",
+  "Canberra",
+] as const;
 
 export type ListingCity = (typeof LISTING_CITIES)[number];
 
-export function isListingCity(value: string | null | undefined): value is ListingCity {
+export function isListingCity(
+  value: string | null | undefined,
+): value is ListingCity {
   return LISTING_CITIES.includes(value as ListingCity);
+}
+
+/**
+ * Australian states and territories. `code` matches the `state` field saved on
+ * listings (e.g. "VIC"); `name` is what people see in dropdowns and headings.
+ */
+export const LISTING_STATES = [
+  { code: "NSW", name: "New South Wales" },
+  { code: "VIC", name: "Victoria" },
+  { code: "QLD", name: "Queensland" },
+  { code: "WA", name: "Western Australia" },
+  { code: "SA", name: "South Australia" },
+  { code: "TAS", name: "Tasmania" },
+  { code: "ACT", name: "Australian Capital Territory" },
+  { code: "NT", name: "Northern Territory" },
+] as const;
+
+export type ListingState = (typeof LISTING_STATES)[number]["code"];
+
+export function isListingState(
+  value: string | null | undefined,
+): value is ListingState {
+  return LISTING_STATES.some((s) => s.code === value);
+}
+
+/** "VIC" → "Victoria". Returns the input unchanged if it isn't a known code. */
+export function stateName(code: string): string {
+  return LISTING_STATES.find((s) => s.code === code)?.name ?? code;
 }
