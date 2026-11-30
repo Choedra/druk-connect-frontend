@@ -12,6 +12,8 @@ type SearchFormProps = {
   category?: string;
   /** Hide the state picker (on /services the state lives in the filter bar). */
   showState?: boolean;
+  /** Keep input and button on one row on phones too (use with showState={false}). */
+  singleRow?: boolean;
   size?: "lg" | "md";
   className?: string;
 };
@@ -26,6 +28,7 @@ export function SearchForm({
   defaultState = "",
   category,
   showState = true,
+  singleRow = false,
   size = "lg",
   className = "",
 }: SearchFormProps) {
@@ -35,12 +38,16 @@ export function SearchForm({
     <form
       action={action}
       role="search"
-      className={`flex flex-col gap-2 rounded-3xl border border-line bg-white p-2 text-left sm:flex-row sm:items-center sm:rounded-full ${
+      className={`flex gap-2 border border-line bg-white text-left ${
+        singleRow
+          ? "items-center rounded-full p-1.5"
+          : "flex-col rounded-3xl p-2 sm:flex-row sm:items-center sm:rounded-full"
+      } ${
         lg ? "shadow-[0_24px_60px_-24px_rgba(15,23,42,0.25)]" : ""
       } ${className}`}
     >
       <label
-        className={`flex flex-1 items-center gap-3 px-4 ${lg ? "py-2.5" : "py-1.5"}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 ${singleRow ? "px-3" : "px-4"} ${lg ? "py-2.5" : "py-1.5"}`}
       >
         <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
         <span className="sr-only">What do you need help with?</span>
@@ -48,7 +55,7 @@ export function SearchForm({
           name="q"
           type="search"
           defaultValue={defaultQuery}
-          placeholder="Search services or providers"
+          placeholder={singleRow ? "Search services" : "Search services or providers"}
           className="w-full bg-transparent text-base text-ink placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
       </label>

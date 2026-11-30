@@ -79,6 +79,8 @@ export function FilterBar({
     edges.end ? "black" : "transparent"
   })`;
 
+  const dashboard = variant === "dashboard";
+
   const chips = [
     { value: "", label: "All", icon: LayoutGrid },
     ...LISTING_CATEGORIES.map((c) => ({
@@ -91,16 +93,16 @@ export function FilterBar({
   return (
     <div
       className={
-        variant === "dashboard"
-          ? "sticky top-16 z-20 -mx-5 border-b border-line bg-background/90 backdrop-blur-md sm:-mx-8 lg:-mx-10"
+        dashboard
+          ? "sticky top-14 z-20 -mx-4 border-b border-line bg-background/90 backdrop-blur-md sm:-mx-8 lg:top-16 lg:-mx-10"
           : "sticky top-16 z-20 border-b border-line bg-white/90 backdrop-blur-md"
       }
     >
       <div
-        className={`mx-auto flex flex-col gap-3 px-5 py-3 sm:px-8 lg:flex-row lg:items-center lg:gap-6 ${
-          variant === "dashboard"
-            ? "max-w-[calc(80rem+5rem)] lg:px-10"
-            : "max-w-7xl"
+        className={`mx-auto flex py-3 sm:px-8 lg:flex-row lg:items-center lg:gap-6 ${
+          dashboard
+            ? "max-w-[calc(80rem+5rem)] items-center gap-2 px-4 lg:px-10"
+            : "max-w-7xl flex-col gap-3 px-5"
         }`}
       >
         <nav
@@ -111,7 +113,9 @@ export function FilterBar({
           <ul
             ref={listRef}
             onScroll={updateEdges}
-            className="no-scrollbar relative -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0"
+            className={`no-scrollbar relative flex gap-2 overflow-x-auto ${
+              dashboard ? "" : "-mx-5 px-5 sm:mx-0 sm:px-0"
+            }`}
           >
             {chips.map(({ value, label, icon: Icon }) => {
               const active = value === (activeCategory ?? "");
@@ -138,6 +142,9 @@ export function FilterBar({
 
         <label
           className={`relative flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors focus-within:border-sky ${
+            // Phones: a small pill before the chips instead of a second row.
+            dashboard ? "order-first lg:order-last" : ""
+          } ${
             activeState
               ? "border-sky bg-sky-soft text-sky"
               : "border-line text-ink hover:border-ink/30"
@@ -152,7 +159,9 @@ export function FilterBar({
                 scroll: false,
               })
             }
-            className="w-full cursor-pointer appearance-none bg-transparent pr-6 focus:outline-none lg:w-auto"
+            className={`cursor-pointer appearance-none bg-transparent pr-6 focus:outline-none lg:w-auto ${
+              dashboard ? "w-auto" : "w-full"
+            }`}
           >
             <option value="">All states</option>
             {LISTING_STATES.map((s) => (

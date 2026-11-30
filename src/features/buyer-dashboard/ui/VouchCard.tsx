@@ -1,4 +1,4 @@
-import { CalendarDays, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 
 import type { GivenVouch } from "../types/vouchRequest";
 import VouchStatus from "./VouchStatus";
@@ -18,26 +18,15 @@ export default function VouchCard({ vouch, onWithdraw }: VouchCardProps) {
   const isActive = vouch.vouchStatus === "ACTIVE";
 
   return (
-    <article className="rounded-md border border-line bg-white p-5 transition-shadow hover:shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-sky-soft text-sm font-bold text-sky">
-            {getInitials(vouch.listerName)}
-          </div>
+    <article className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-soft text-sm font-bold text-sky">
+          {getInitials(vouch.listerName)}
+        </div>
 
-          <div className="min-w-0">
-            <h3 className="truncate font-semibold text-ink">
-              {vouch.listerName}
-            </h3>
-
-            <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-              <CalendarDays
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0"
-              />
-              <span>Vouched {vouchedDate}</span>
-            </div>
-          </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[15px] font-semibold text-ink">{vouch.listerName}</h3>
+          <p className="mt-0.5 text-xs text-muted">Vouched {vouchedDate}</p>
         </div>
 
         <VouchStatus
@@ -46,33 +35,26 @@ export default function VouchCard({ vouch, onWithdraw }: VouchCardProps) {
         />
       </div>
 
-      <div className="mt-5 space-y-3 rounded-md bg-background p-4">
-        <div className="flex min-w-0 items-center gap-3 text-sm text-muted">
-          <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
+      <div className="mt-3 space-y-1.5 text-sm text-muted">
+        <p className="flex min-w-0 items-center gap-2">
+          <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-faint" />
           <span className="truncate">{vouch.listerEmail || "Email private"}</span>
-        </div>
-
-        <div className="flex items-center gap-3 text-sm text-muted">
-          <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
+        </p>
+        <p className="flex items-center gap-2">
+          <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-faint" />
           <span>{vouch.listerPhoneNumber || "Phone number private"}</span>
-        </div>
+        </p>
       </div>
 
-      {isActive && (
-        <div className="mt-5 flex justify-end border-t border-line pt-4">
-          {vouch.withdrawalPending ? (
-            <p className="text-sm font-medium text-amber-700">
-              Withdrawal request pending
-            </p>
-          ) : (
-            <button
-              type="button"
-              onClick={onWithdraw}
-              className="rounded-md border border-danger/30 px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky focus-visible:ring-offset-2"
-            >
-              Withdraw vouch
-            </button>
-          )}
+      {isActive && !vouch.withdrawalPending && (
+        <div className="mt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={onWithdraw}
+            className="inline-flex h-9 items-center rounded-full px-3 text-sm font-semibold text-danger transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+          >
+            Withdraw vouch
+          </button>
         </div>
       )}
     </article>

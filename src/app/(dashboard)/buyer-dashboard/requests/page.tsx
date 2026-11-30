@@ -7,7 +7,7 @@ export default function RequestsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Vouch requests"
-        description="Respond to vouch requests or find a lister you know and offer your vouch."
+        description="Respond to requests or offer your vouch."
       />
 
       <OfferVouchPanel />

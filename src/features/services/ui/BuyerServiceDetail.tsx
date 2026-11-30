@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -38,6 +38,7 @@ import type {
 import { ReviewForm } from "../../reviews/ui/ReviewForm";
 import { useReportScam } from "../../listing/hooks/useReportScam";
 import ReportScamModal from "./ReportScamModal";
+import { formatListingPrice } from "../../listing/ui/ListerListingRow";
 import { getCategoryMeta } from "../../listing/constants/categories";
 
 type ServiceDetailProps = {
@@ -46,6 +47,9 @@ type ServiceDetailProps = {
   autoReview?: boolean;
   contactReturn?: boolean;
 };
+
+const whatsAppButton =
+  "items-center justify-center gap-2 rounded-full bg-sky text-[15px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(47,111,237,0.7)] transition-colors hover:bg-sky-dark";
 
 export function BuyerServiceDetail({
   listing,
@@ -134,6 +138,13 @@ export function BuyerServiceDetail({
       });
   };
 
+  // Opens the pre-filled enquiry and records the contact so a review can be offered.
+  const handleWhatsApp = () => {
+    if (!listing.lister.whatsappLink) return;
+    window.open(whatsAppEnquiryUrl(listing, window.location.origin)!, "_blank", "noopener,noreferrer");
+    handleWhatsAppContacted();
+  };
+
   const handleReviewPromptYes = () => {
     setShowReviewPrompt(false);
     setShowReviewModal(true);
@@ -194,7 +205,7 @@ export function BuyerServiceDetail({
     <>
       {/* The buyer dashboard layout provides <main>, padding and page width. */}
       <div className="font-landing">
-        <div className="pb-16 lg:pb-20">
+        <div className={listing.lister.whatsappLink ? "pb-20 lg:pb-20" : "lg:pb-20"}>
           <ServiceBreadcrumb listing={listing} />
           {reviewError && (
             <p
@@ -264,7 +275,7 @@ export function BuyerServiceDetail({
             </p>
           )}
 
-          <div className="mt-7 grid items-start gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] lg:gap-12">
+          <div className="mt-4 grid items-start gap-4 lg:mt-7 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] lg:gap-12">
             <div className="min-w-0">
               <ServiceGallery
                 images={images}
@@ -276,6 +287,15 @@ export function BuyerServiceDetail({
 
               <ServiceHeader listing={listing} />
 
+              {/* Phones: the provider sits right under the price, not at the bottom. */}
+              <div className="mt-5 lg:hidden">
+                <ProviderCard
+                  listing={listing}
+                  onContact={handleWhatsApp}
+                  onReport={handleReportClick}
+                />
+              </div>
+
               <AboutSection description={listing.description} />
 
               <ServiceDetailsSection listing={listing} />
@@ -286,17 +306,34 @@ export function BuyerServiceDetail({
             </div>
 
             <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
-              <ProviderCard
-                listing={listing}
-                onContact={handleWhatsAppContacted}
-                onReport={handleReportClick}
-              />
+              <div className="hidden lg:block">
+                <ProviderCard
+                  listing={listing}
+                  onContact={handleWhatsApp}
+                  onReport={handleReportClick}
+                />
+              </div>
 
               <BookingNotice />
             </aside>
           </div>
         </div>
       </div>
+
+      {/* Phones: contact stays within reach, just above the bottom tab bar. */}
+      {listing.lister.whatsappLink && (
+        <div className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-base font-bold text-ink">
+              {getPriceLabel(listing)}
+            </p>
+            <button type="button" onClick={handleWhatsApp} className={`${whatsAppButton} inline-flex h-11 shrink-0 px-5`}>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Message on WhatsApp
+            </button>
+          </div>
+        </div>
+      )}
 
       {(showReviewPrompt || (contactReturn && !invitationDismissed)) &&
         eligibility.data?.canReview &&
@@ -358,19 +395,19 @@ function ServiceBreadcrumb({ listing }: { listing: ListingDetails }) {
     >
       <Link
         href="/buyer-dashboard/services"
-        className="inline-flex items-center gap-1.5 transition-colors hover:text-brand"
+        className="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-brand sm:text-xs sm:font-normal"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Browse services
       </Link>
 
-      <span aria-hidden="true">/</span>
+      <span aria-hidden="true" className="hidden sm:inline">/</span>
 
-      <span>{listing.serviceType}</span>
+      <span className="hidden sm:inline">{listing.serviceType}</span>
 
-      <span aria-hidden="true">/</span>
+      <span aria-hidden="true" className="hidden sm:inline">/</span>
 
-      <span className="max-w-[240px] truncate font-medium text-ink">
+      <span className="hidden max-w-[240px] truncate font-medium text-ink sm:inline">
         {listing.listingTitle}
       </span>
     </nav>
@@ -383,14 +420,14 @@ function ServiceBreadcrumb({ listing }: { listing: ListingDetails }) {
 
 function ServiceHeader({ listing }: { listing: ListingDetails }) {
   return (
-    <section className="mt-7">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+    <section className="mt-4 lg:mt-7">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <span className="inline-flex rounded-md bg-brand-tint px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">
             {listing.serviceType}
           </span>
 
-          <h1 className="mt-4 max-w-2xl font-serif text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl">
+          <h1 className="mt-2 max-w-2xl font-serif text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl">
             {listing.listingTitle}
           </h1>
         </div>
@@ -398,7 +435,7 @@ function ServiceHeader({ listing }: { listing: ListingDetails }) {
         <PriceBlock listing={listing} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted lg:mt-5">
         <span className="inline-flex items-center gap-1.5">
           <MapPin className="h-3.5 w-3.5 text-faint" />
           {serviceLocation(listing)}
@@ -424,7 +461,7 @@ function ServiceHeader({ listing }: { listing: ListingDetails }) {
 
 function AboutSection({ description }: { description: string }) {
   return (
-    <section className="mt-9 border-t border-line py-7">
+    <section className="mt-5 border-t border-line py-5 lg:mt-9 lg:py-7">
       <SectionHeading>About this service</SectionHeading>
 
       <p className="max-w-2xl text-sm leading-7 text-muted">{description}</p>
@@ -438,7 +475,7 @@ function AboutSection({ description }: { description: string }) {
 
 function ServiceDetailsSection({ listing }: { listing: ListingDetails }) {
   return (
-    <section className="border-t border-line py-7">
+    <section className="border-t border-line py-5 lg:py-7">
       <SectionHeading>Service details</SectionHeading>
 
       <div className="grid sm:grid-cols-2 sm:gap-x-10">
@@ -480,7 +517,7 @@ function ServiceDetailsSection({ listing }: { listing: ListingDetails }) {
 
 function AvailabilitySection({ listing }: { listing: ListingDetails }) {
   return (
-    <section className="border-t border-line py-7">
+    <section className="border-t border-line py-5 lg:py-7">
       <SectionHeading>Availability</SectionHeading>
 
       <p className="mb-4 max-w-xl text-sm leading-6 text-muted">
@@ -503,7 +540,7 @@ function AvailabilitySection({ listing }: { listing: ListingDetails }) {
 
 function ReviewsSection({ listing }: { listing: ListingDetails }) {
   return (
-    <section className="border-t border-line py-7">
+    <section className="border-t border-line py-5 lg:py-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading>Reviews</SectionHeading>
 
@@ -681,15 +718,8 @@ function ProviderCard({
 }) {
   const { lister } = listing;
 
-  const handleWhatsAppClick = () => {
-    if (!lister.whatsappLink) return;
-
-    window.open(whatsAppEnquiryUrl(listing, window.location.origin)!, "_blank", "noopener,noreferrer");
-    onContact();
-  };
-
   return (
-    <div className="rounded-md border border-line bg-surface p-6">
+    <div className="rounded-2xl border border-line bg-white p-4 lg:p-6">
       <div className="flex items-center gap-3.5">
         <ProfileAvatar name={lister.name} imageUrl={lister.profileImageUrl} className="h-14 w-14 text-base" />
 
@@ -712,7 +742,7 @@ function ProviderCard({
         vouches={lister.vouches ?? []}
       />
 
-      <div className="my-5 grid grid-cols-3 border-y border-line py-4">
+      <div className="mt-4 grid grid-cols-3 border-t border-line pt-3 lg:my-5 lg:border-b lg:py-4">
         <ProviderStat
           value={
             listing.averageRatingStar > 0
@@ -733,8 +763,9 @@ function ProviderCard({
       {lister.whatsappLink && (
         <button
           type="button"
-          onClick={handleWhatsAppClick}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sky px-4 text-[15px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(47,111,237,0.7)] transition-colors duration-200 hover:bg-sky-dark"
+          onClick={onContact}
+          // On phones the pinned bar above the tabs has this button.
+          className={`${whatsAppButton} hidden h-12 w-full px-4 lg:flex`}
         >
           <MessageCircle className="h-4 w-4" />
           Message on WhatsApp
@@ -744,7 +775,7 @@ function ProviderCard({
       <button
         type="button"
         onClick={onReport}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-medium text-danger transition-colors hover:bg-danger-tint"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger-tint"
       >
         <Flag className="h-4 w-4" />
         Report scam or suspicious activity
@@ -767,17 +798,18 @@ function VouchSummary({
   vouches: Vouch[];
 }) {
   const [open, setOpen] = useState(false);
+  const listId = useId();
   const hasVouches = vouches.length > 0;
   const hiddenCount = Math.max(activeVouches - vouches.length, 0);
 
   return (
-    <div className="mt-5 overflow-hidden rounded-md bg-jade-tint">
+    <div className="mt-4 overflow-hidden rounded-xl bg-jade-tint">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         disabled={!hasVouches}
         aria-expanded={open}
-        aria-controls="voucher-list"
+        aria-controls={listId}
         className="flex w-full items-center gap-2 px-3 py-2.5 text-left disabled:cursor-default"
       >
         <ShieldCheck className="h-4 w-4 shrink-0 text-jade" />
@@ -811,7 +843,7 @@ function VouchSummary({
 
       {open && hasVouches && (
         <ul
-          id="voucher-list"
+          id={listId}
           className="max-h-48 space-y-2 overflow-y-auto border-t border-jade/15 px-3 py-3"
         >
           {vouches.map((vouch) => (
@@ -964,7 +996,7 @@ function ReviewModal({
 
 function BookingNotice() {
   return (
-    <div className="mt-4 rounded-md border border-line bg-brand-tint/50 p-5">
+    <div className="rounded-2xl border border-line bg-brand-tint/50 p-4 lg:mt-4 lg:p-5">
       <div className="flex gap-3">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
 
@@ -1094,12 +1126,12 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 function PriceBlock({ listing }: { listing: ListingDetails }) {
   return (
     <div className="shrink-0 sm:text-right">
-      <div className="font-serif text-3xl font-medium tracking-tight text-ink">
+      <div className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">
         {getPriceLabel(listing)}
       </div>
 
       {listing.pricingType === "PAID" && (
-        <p className="mt-1 max-w-52 text-xs leading-5 text-muted sm:ml-auto">
+        <p className="mt-1 hidden max-w-52 text-xs lg:block leading-5 text-muted sm:ml-auto">
           Contact the provider to confirm the final price and booking details.
         </p>
       )}
@@ -1112,15 +1144,11 @@ function PriceBlock({ listing }: { listing: ListingDetails }) {
 /* -------------------------------------------------------------------------- */
 
 function getPriceLabel(listing: ListingDetails) {
-  if (listing.pricingType === "FREE") {
-    return "Free";
+  if (listing.pricingType === "PAID" && listing.rateAmount == null) {
+    return "Contact provider";
   }
 
-  if (listing.rateAmount !== null) {
-    return `${listing.currencyCode} ${listing.rateAmount.toFixed(2)}`;
-  }
-
-  return "Contact provider";
+  return formatListingPrice(listing);
 }
 
 function formatAvailability(availability: ListingDetails["availability"]) {

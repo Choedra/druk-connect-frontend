@@ -99,7 +99,7 @@ export default function ServicesPage({
   // In the dashboard the layout already provides <main>, padding and the page width.
   const Wrapper = inDashboard ? "div" : "main";
   const contentClass = inDashboard
-    ? "py-8"
+    ? "py-4 sm:py-8"
     : "mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-10";
 
   return (
@@ -111,7 +111,7 @@ export default function ServicesPage({
           : "min-h-[70vh] bg-white font-landing text-ink"
       }
     >
-      <section className={inDashboard ? "pb-6" : "bg-canvas"}>
+      <section className={inDashboard ? "pb-3 sm:pb-6" : "bg-canvas"}>
         <div
           className={
             inDashboard
@@ -119,7 +119,11 @@ export default function ServicesPage({
               : "mx-auto max-w-7xl px-5 pb-8 pt-10 sm:px-8 lg:pt-12"
           }
         >
-          <h1 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+          <h1
+            className={`font-extrabold tracking-[-0.03em] sm:text-4xl ${
+              inDashboard ? "text-[1.75rem] leading-[1.1]" : "text-3xl"
+            }`}
+          >
             {headingFor(filters)}
           </h1>
           {/* key resets the uncontrolled input when the URL changes */}
@@ -129,7 +133,10 @@ export default function ServicesPage({
             size="md"
             defaultQuery={filters.q}
             category={filters.category}
-            className="mt-6 max-w-3xl"
+            // In the dashboard the state picker is in the filter bar below.
+            showState={!inDashboard}
+            singleRow={inDashboard}
+            className={inDashboard ? "mt-3 max-w-3xl sm:mt-6" : "mt-6 max-w-3xl"}
           />
         </div>
       </section>

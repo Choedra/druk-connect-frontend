@@ -3,12 +3,10 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BriefcaseBusiness,
   ChevronRight,
   Search,
   Star,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 
 import { useBuyerDashboard } from "@/src/features/buyer-dashboard/hooks/useBuyerDashboard";
@@ -19,6 +17,8 @@ import {
 } from "@/src/features/landing-page/ui/ListingCard";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { PageHeader, SectionHeader, buttonPrimary } from "@/src/shared/dashboard/PageHeader";
+import { StatCard } from "@/src/features/lister-dashboard/ui/StatCard";
+import { ServiceRow } from "@/src/features/services/ui/ServiceRow";
 
 export default function BuyerDashboardPage() {
   const { data: dashboard, isPending, isError } = useBuyerDashboard();
@@ -57,7 +57,7 @@ export default function BuyerDashboardPage() {
     : [];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       <PageHeader
         title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
         description="Find trusted services from the Bhutanese community and keep track of your activity."
@@ -94,27 +94,21 @@ export default function BuyerDashboardPage() {
       )}
 
       {/* Stats */}
-      <section aria-label="Your activity" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <BuyerStatCard
-          label="Services used"
+      <section aria-label="Your activity" className="grid grid-cols-3 gap-2 sm:gap-4">
+        <StatCard
+          label="Services"
           value={statValue(dashboard?.servicesAvailedCount)}
           description="Services you've availed"
-          icon={BriefcaseBusiness}
-          tone="bg-sky-soft text-sky"
         />
-        <BuyerStatCard
+        <StatCard
           label="Providers"
           value={statValue(dashboard?.uniqueProvidersUsed)}
           description="Unique providers used"
-          icon={Users}
-          tone="bg-pine-soft text-pine"
         />
-        <BuyerStatCard
-          label="Reviews submitted"
+        <StatCard
+          label="Reviews"
           value={statValue(dashboard?.submittedReviewCount)}
           description="Your submitted reviews"
-          icon={Star}
-          tone="bg-[#fff1e0] text-[#c4610a]"
         />
       </section>
 
@@ -141,10 +135,13 @@ export default function BuyerDashboardPage() {
         />
 
         {isListingsPending ? (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3" aria-busy="true">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i}>
-                <ListingCardSkeleton />
+                <div className="h-24 animate-pulse rounded-2xl border border-line bg-white sm:hidden" />
+                <div className="hidden h-full sm:block">
+                  <ListingCardSkeleton />
+                </div>
               </li>
             ))}
           </ul>
@@ -157,42 +154,24 @@ export default function BuyerDashboardPage() {
             No services are available right now.
           </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {recommendedServices.map((service) => (
-              <li key={service.id}>
-                <ListingCard listing={service} hrefBase="/buyer-dashboard/services" />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white sm:hidden">
+              {recommendedServices.map((service) => (
+                <li key={service.id}>
+                  <ServiceRow listing={service} />
+                </li>
+              ))}
+            </ul>
+            <ul className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+              {recommendedServices.map((service) => (
+                <li key={service.id}>
+                  <ListingCard listing={service} hrefBase="/buyer-dashboard/services" />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
-    </div>
-  );
-}
-
-function BuyerStatCard({
-  label,
-  value,
-  description,
-  icon: Icon,
-  tone,
-}: {
-  label: string;
-  value: string;
-  description: string;
-  icon: LucideIcon;
-  tone: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-line bg-white p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-muted">{label}</p>
-        <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}>
-          <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-        </span>
-      </div>
-      <p className="mt-3 text-4xl font-extrabold tracking-[-0.03em] text-ink">{value}</p>
-      <p className="mt-1 text-sm text-muted">{description}</p>
     </div>
   );
 }

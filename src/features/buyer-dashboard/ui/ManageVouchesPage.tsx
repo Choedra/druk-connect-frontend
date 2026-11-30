@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck } from "lucide-react";
 
 import { useGivenVouches } from "../hooks/useGivenVouches";
 import { useWithdrawVouch } from "../hooks/useWithdrawVouch";
@@ -81,60 +80,21 @@ export default function ManageVouchesPage() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div>
         <PageHeader
           title="Manage vouches"
-          description="Manage the people you have vouched for in the community."
+          description={
+            totalVouchedUsers === 1
+              ? "You've vouched for 1 person."
+              : `You've vouched for ${totalVouchedUsers} people.`
+          }
         />
 
-        {/* Summary */}
-        <section
-          aria-label="Vouch summary"
-          className="relative overflow-hidden rounded-md border border-line bg-white p-4 sm:p-5"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-sky-soft">
-              <ShieldCheck
-                aria-hidden="true"
-                className="h-5 w-5 text-sky"
-              />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-muted">
-                People you&apos;ve vouched for
-              </p>
-              <p className="mt-1 text-2xl font-semibold leading-none tracking-tight text-ink">
-                {totalVouchedUsers}
-              </p>
-            </div>
-
-            <div className="hidden border-l border-line pl-4 sm:block">
-              <p className="text-xs leading-5 text-muted">
-                Trusted community
-                <br />
-                connections
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Vouches */}
         <section aria-label="Your vouches">
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold tracking-tight text-ink">
-              Your vouches
-            </h2>
-
-            <p className="mt-1 text-sm leading-6 text-muted">
-              People you&apos;ve vouched for as a trusted member.
-            </p>
-          </div>
-
           {vouches.length === 0 ? (
             <EmptyVouches />
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
               {vouches.map((vouch) => (
                 <VouchCard
                   key={vouch.vouchId}
