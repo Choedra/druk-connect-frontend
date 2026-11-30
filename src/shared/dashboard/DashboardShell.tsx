@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { LogOut, Menu, Search, X, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LogOut, MoreHorizontal, Search, X, type LucideIcon } from "lucide-react";
 
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { ProfileAvatar } from "@/src/features/profile/ProfileAvatar";
@@ -22,6 +22,11 @@ export type DashboardConfig = {
   roleLabel: string;
   primary: DashboardNavItem[];
   secondary: DashboardNavItem[];
+  /**
+   * Up to four pages for the bottom tab bar on phones, with short labels.
+   * Everything else in `primary` and `secondary` goes under the "More" tab.
+   */
+  tabs: DashboardNavItem[];
   /** Where the header search box sends queries (omit to hide search). */
   searchAction?: string;
   /** Where the avatar in the header links. */
@@ -29,8 +34,9 @@ export type DashboardConfig = {
 };
 
 /**
- * Sidebar + top bar + content area shared by the buyer, lister and admin
- * dashboards, in the marketplace theme.
+ * Shared by the buyer, lister and admin dashboards, in the marketplace theme.
+ * Desktop: sidebar + top bar. Phones and tablets: slim top bar + bottom tab bar,
+ * with the remaining pages in a "More" sheet.
  */
 export function DashboardShell({
   role,
@@ -48,10 +54,16 @@ export function DashboardShell({
     <div className="theme-marketplace theme-dashboard min-h-screen bg-background text-ink">
       <Sidebar config={config} extra={sidebarExtra} />
       <div className="min-h-screen lg:pl-64">
-        <TopBar config={config} extra={sidebarExtra} />
-        <main id="main" className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <TopBar config={config} />
+        <main
+          id="main"
+          className="px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 sm:pt-8 lg:px-10 lg:py-10"
+        >
+          {/* On phones the restriction notice sits above the page so it can't be missed. */}
+          {sidebarExtra && <div className="mb-4 empty:hidden lg:hidden">{sidebarExtra}</div>}
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
+        <BottomNav config={config} />
       </div>
     </div>
   );
@@ -167,79 +179,176 @@ function SearchBox({ action, className = "" }: { action: string; className?: str
   );
 }
 
-function TopBar({ config, extra }: { config: DashboardConfig; extra?: React.ReactNode }) {
+function TopBar({ config }: { config: DashboardConfig }) {
+  const { name, imageUrl } = useSession();
+
+  return (
+    <header className="sticky top-0 z-30 h-14 border-b border-line bg-white/90 backdrop-blur-md lg:h-16">
+      <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-10">
+        <Link href={config.home} aria-label="Bhutanese Marketplace dashboard" className="lg:hidden">
+          <Wordmark className="text-base sm:text-[1.05rem]" />
+        </Link>
+
+        {config.searchAction ? (
+          <SearchBox action={config.searchAction} className="hidden w-80 lg:block" />
+        ) : (
+          <span className="hidden lg:block" />
+        )}
+
+        <Link
+          href={config.profileHref}
+          className="grid h-9 w-9 place-items-center rounded-full bg-sky-soft text-sm font-bold text-sky transition-colors hover:bg-sky hover:text-white lg:h-10 lg:w-10"
+          aria-label="Open your profile"
+        >
+          <ProfileAvatar name={name} imageUrl={imageUrl} className="h-9 w-9 text-xs lg:h-10 lg:w-10 lg:text-sm" />
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+/** Bottom tab bar for phones and tablets: the main pages plus a "More" sheet. */
+function BottomNav({ config }: { config: DashboardConfig }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const { name, imageUrl, logout } = useSession();
-  const close = () => setOpen(false);
+  // Remember which page the sheet was opened on, so it closes by itself on navigation.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const moreOpen = openedOn === pathname;
+
+  const tabHrefs = new Set(config.tabs.map((tab) => tab.href));
+  const moreItems = [...config.primary, ...config.secondary].filter((item) => !tabHrefs.has(item.href));
+  const activeTab = config.tabs.find((tab) => isActive(pathname, tab.href, config.home));
+  const moreActive = !activeTab && moreItems.some((item) => isActive(pathname, item.href, config.home));
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 border-b border-line bg-white/90 backdrop-blur-md">
-        <div className="flex h-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-          <div className="flex items-center gap-3">
+      <nav
+        aria-label="Dashboard"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      >
+        <ul className="mx-auto grid max-w-xl grid-cols-5">
+          {config.tabs.map((tab) => (
+            <li key={tab.href}>
+              <TabLink item={tab} active={tab === activeTab} />
+            </li>
+          ))}
+          <li>
             <button
               type="button"
-              onClick={() => setOpen((v) => !v)}
-              className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-canvas lg:hidden"
-              aria-expanded={open}
-              aria-controls="dashboard-mobile-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpenedOn(pathname)}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              className={tabClass(moreActive || moreOpen)}
             >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <TabIcon icon={MoreHorizontal} active={moreActive || moreOpen} />
+              More
             </button>
+          </li>
+        </ul>
+      </nav>
 
-            <Link href={config.home} aria-label="Bhutanese Marketplace dashboard" className="lg:hidden">
-              <Wordmark className="text-base sm:text-[1.05rem]" />
-            </Link>
+      {moreOpen && <MoreSheet config={config} items={moreItems} onClose={() => setOpenedOn(null)} />}
+    </>
+  );
+}
 
-            {config.searchAction && <SearchBox action={config.searchAction} className="hidden w-80 lg:block" />}
+function tabClass(active: boolean) {
+  return `flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+    active ? "text-sky" : "text-muted hover:text-ink"
+  }`;
+}
+
+function TabIcon({ icon: Icon, active }: { icon: LucideIcon; active: boolean }) {
+  return (
+    <span
+      className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${active ? "bg-sky-soft" : ""}`}
+    >
+      <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 2} aria-hidden="true" />
+    </span>
+  );
+}
+
+function TabLink({ item, active }: { item: DashboardNavItem; active: boolean }) {
+  return (
+    <Link href={item.href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
+      <TabIcon icon={item.icon} active={active} />
+      {item.label}
+    </Link>
+  );
+}
+
+/** Slide-up sheet with the account card, the pages not in the tab bar, search and log out. */
+function MoreSheet({
+  config,
+  items,
+  onClose,
+}: {
+  config: DashboardConfig;
+  items: DashboardNavItem[];
+  onClose: () => void;
+}) {
+  const pathname = usePathname();
+  const { name, imageUrl, logout } = useSession();
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 bg-ink/40 animate-fade"
+      />
+      <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-24px_48px_-24px_rgba(15,23,42,0.35)] animate-sheet">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
+
+        <div className="flex items-center gap-3 rounded-2xl bg-canvas p-3">
+          <ProfileAvatar name={name} imageUrl={imageUrl} className="h-11 w-11 text-sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-ink">{name}</p>
+            <p className="text-xs text-muted">{config.roleLabel}</p>
           </div>
-
-          <Link
-            href={config.profileHref}
-            className="grid h-10 w-10 place-items-center rounded-full bg-sky-soft text-sm font-bold text-sky transition-colors hover:bg-sky hover:text-white"
-            aria-label="Open your profile"
-          >
-            <ProfileAvatar name={name} imageUrl={imageUrl} className="h-10 w-10 text-sm" />
-          </Link>
-        </div>
-      </header>
-
-      {open && (
-        <div
-          id="dashboard-mobile-menu"
-          className="fixed inset-x-0 top-16 z-20 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-line bg-white px-5 pb-5 pt-3 shadow-[0_24px_40px_-24px_rgba(15,23,42,0.25)] lg:hidden"
-        >
-          {config.searchAction && <SearchBox action={config.searchAction} className="mb-3" />}
-
-          <nav aria-label="Dashboard" className="space-y-1">
-            {[...config.primary, ...config.secondary].map((item) => (
-              <NavLink
-                key={item.href}
-                item={item}
-                active={isActive(pathname, item.href, config.home)}
-                onNavigate={close}
-              />
-            ))}
-          </nav>
-
-          {extra && (
-            <div className="mt-3" onClick={close}>
-              {extra}
-            </div>
-          )}
-
           <button
             type="button"
-            onClick={logout}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-muted hover:text-ink"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-white hover:text-ink"
           >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            Log out
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-      )}
-    </>
+
+        {config.searchAction && <SearchBox action={config.searchAction} className="mt-3" />}
+
+        <nav aria-label="More pages" className="mt-3 space-y-1">
+          {items.map((item) => (
+            <NavLink
+              key={item.href}
+              item={item}
+              active={isActive(pathname, item.href, config.home)}
+              onNavigate={onClose}
+            />
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          onClick={logout}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-line px-4 py-3 text-sm font-semibold text-muted hover:text-ink"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          Log out
+        </button>
+      </div>
+    </div>
   );
 }

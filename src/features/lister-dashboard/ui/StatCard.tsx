@@ -1,21 +1,22 @@
 type StatCardProps = {
   label: string;
   value: string;
+  /** Extra detail under the number. Hidden on phones, where three cards share one row. */
   description: string;
 };
 
 export function StatCard({ label, value, description }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5">
-      <p className="text-xs font-medium uppercase tracking-[0.1em] text-faint">
+    <div className="rounded-2xl border border-line bg-white p-3.5 sm:p-5">
+      <p className="text-xs font-medium leading-4 text-muted sm:text-faint sm:uppercase sm:tracking-[0.1em]">
         {label}
       </p>
 
-      <p className="mt-3 text-2xl font-semibold tracking-tight text-ink">
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:mt-3">
         {value}
       </p>
 
-      <p className="mt-1 text-xs text-muted">{description}</p>
+      <p className="mt-1 hidden text-xs text-muted sm:block">{description}</p>
     </div>
   );
 }

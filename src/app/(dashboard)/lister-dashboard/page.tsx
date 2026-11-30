@@ -5,10 +5,7 @@ import { ArrowRight, Plus } from "lucide-react";
 
 import { ReputationCard } from "@/src/features/lister-dashboard/ui/ReputationCard";
 import { StatCard } from "@/src/features/lister-dashboard/ui/StatCard";
-import {
-  ListingCard,
-  ListingCardSkeleton,
-} from "@/src/features/landing-page/ui/ListingCard";
+import { ListerListingRow } from "@/src/features/listing/ui/ListerListingRow";
 import { useMyListings } from "@/src/features/listing/hooks/useMyListings";
 import { useListerDashboard } from "@/src/features/lister-dashboard/hooks/useListerDashboard";
 import {
@@ -23,30 +20,31 @@ export default function DashboardPage() {
   const { data, isLoading, isError, error } = useListerDashboard();
   const myListings = useMyListings();
   const recentListings = (myListings.data?.listings ?? []).slice(0, 4);
+  // With no listings yet, the empty state below carries the "Create listing" button.
+  const hasListings = recentListings.length > 0;
 
   const formatNumber = (value: number | null | undefined) =>
     value == null ? "—" : value.toLocaleString();
 
-  const formatRating = (value: number | null | undefined) =>
-    value == null ? "—" : value.toFixed(1);
-
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       <PageHeader
         title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
-        description="Manage your listings, respond to buyers, and build your reputation in the community."
+        description="Here's how your services are doing."
         actions={
-          <Link href="/lister-dashboard/listings/new" className={buttonPrimary}>
-            <Plus className="h-4 w-4" />
-            Create listing
-          </Link>
+          hasListings && (
+            <Link href="/lister-dashboard/listings/new" className={buttonPrimary}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Create listing
+            </Link>
+          )
         }
       />
 
       {isError && (
         <div
           role="alert"
-          className="border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
         >
           {error instanceof Error
             ? error.message
@@ -54,7 +52,8 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Rating lives in "Your reputation" below, so it isn't repeated here. */}
+      <section className="grid grid-cols-3 gap-2 sm:gap-4">
         <StatCard
           label="Active listings"
           value={isLoading ? "..." : formatNumber(data?.activeListings)}
@@ -81,15 +80,6 @@ export default function DashboardPage() {
           }
         />
 
-        <StatCard
-          label="Rating"
-          value={isLoading ? "..." : formatRating(data?.averageRating)}
-          description={
-            isLoading
-              ? "Loading analytics..."
-              : `${formatNumber(data?.approvedReviewCount)} approved reviews`
-          }
-        />
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
@@ -109,15 +99,19 @@ export default function DashboardPage() {
           />
 
           {myListings.isPending ? (
-            <ul className="grid gap-5 sm:grid-cols-2" aria-busy="true">
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white" aria-busy="true">
               {Array.from({ length: 2 }).map((_, i) => (
-                <li key={i}>
-                  <ListingCardSkeleton />
+                <li key={i} className="flex animate-pulse gap-3 p-4 sm:p-5">
+                  <div className="h-16 w-16 shrink-0 rounded-xl bg-background sm:h-20 sm:w-20" />
+                  <div className="flex-1 space-y-2 pt-1">
+                    <div className="h-4 w-2/3 rounded bg-background" />
+                    <div className="h-3 w-1/2 rounded bg-background" />
+                  </div>
                 </li>
               ))}
             </ul>
           ) : recentListings.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-line bg-white px-5 py-8 text-center sm:px-6 sm:py-12">
               <p className="font-semibold text-ink">
                 You haven&apos;t listed a service yet
               </p>
@@ -133,10 +127,10 @@ export default function DashboardPage() {
               </Link>
             </div>
           ) : (
-            <ul className="grid gap-5 sm:grid-cols-2">
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
               {recentListings.map((listing) => (
                 <li key={listing.id}>
-                    <ListingCard listing={{ ...listing, listerName: "" }} />
+                  <ListerListingRow listing={listing} />
                 </li>
               ))}
             </ul>

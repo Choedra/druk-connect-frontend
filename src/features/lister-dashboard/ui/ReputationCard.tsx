@@ -14,11 +14,11 @@ export function ReputationCard({ averageRating, reviewCount, vouchCount, loading
     loading || value == null ? "—" : value.toFixed(digits);
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-6">
-      <h2 className="text-xl font-bold tracking-[-0.015em] text-ink">Your reputation</h2>
+    <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-bold tracking-[-0.015em] text-ink sm:text-xl">Your reputation</h2>
       <p className="mt-1 text-sm text-muted">What buyers see when they choose a provider.</p>
 
-      <dl className="mt-6 grid grid-cols-3 divide-x divide-line rounded-2xl border border-line py-4">
+      <dl className="mt-5 grid grid-cols-3 divide-x divide-line rounded-2xl border border-line py-4">
         <div className="flex flex-col-reverse items-center px-2 text-center">
           <dt className="mt-1 text-xs text-muted">Rating</dt>
           <dd className="flex items-center gap-1 text-xl font-extrabold text-ink">

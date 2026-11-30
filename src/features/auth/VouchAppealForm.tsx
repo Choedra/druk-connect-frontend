@@ -65,12 +65,15 @@ export function VouchAppealForm({
       void q.refetch();
     },
   });
+  // Signed-in dashboard: the card only matters when an appeal is actually needed,
+  // so it also stays hidden if the status can't be loaded (no raw server errors).
+  const onDashboard = compact && !token && !recovery;
   if (
     compact &&
     (!q.data ||
       q.data.status === "NOT_REQUIRED" ||
       q.data.status === "APPROVED") &&
-    !q.isError
+    (!q.isError || onDashboard)
   )
     return null;
   return (

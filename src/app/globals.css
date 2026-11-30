@@ -91,6 +91,18 @@
     animation: step-enter 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
+  /* Dashboard "More" sheet on phones: backdrop fades, panel slides up. */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }
@@ -155,4 +167,22 @@
 
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/*
+ * Bottom sheets on phones (dashboard "More" panel, edit listing): backdrop fades, panel slides up.
+ * Declared with @utility so responsive variants such as `max-sm:animate-sheet` work.
+ */
+@utility animate-fade {
+  animation: fade-in 160ms ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-sheet {
+  animation: sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
