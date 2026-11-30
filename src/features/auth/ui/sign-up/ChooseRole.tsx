@@ -11,7 +11,7 @@ type ChooseRoleProps = {
 const ROLES = [
   {
     role: "BUYER" as const,
-    title: "Sign up to vouch",
+    title: "Sign up to Vouch",
     description:
       "Vouch for trusted listers and help build trust in the community.",
     action: "Continue as Buyer",
@@ -19,7 +19,7 @@ const ROLES = [
   },
   {
     role: "LISTER" as const,
-    title: "Sign up to list",
+    title: "Sign up to List",
     description:
       "List your products and services and build trust with the community.",
     action: "Become a Lister",

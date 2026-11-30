@@ -19,7 +19,7 @@ export function CtaSection() {
               href="/auth/signup?role=LISTER"
               className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold sm:px-7 sm:py-3.5 sm:text-base text-sky transition-colors hover:bg-sky-soft"
             >
-              List your service
+              Sign up to List
             </Link>
             <Link
               href="/services"

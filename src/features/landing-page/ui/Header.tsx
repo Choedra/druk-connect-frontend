@@ -36,10 +36,10 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line/80 bg-white/85 font-landing backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 min-[380px]:px-5 sm:px-8">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
@@ -54,7 +54,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {signedIn ? (
             <Link
               href={getDashboardRoute(user)}
@@ -75,35 +75,46 @@ export function Header() {
                 href={LINKS.signUpBuyer}
                 className="rounded-full border border-line px-4.5 py-2.5 text-[0.93rem] font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-canvas"
               >
-                Sign up to vouch
+                Sign up to Vouch
               </Link>
               <Link
                 href={LINKS.signUpLister}
                 className="inline-flex items-center gap-1.5 rounded-full bg-sky px-4.5 py-2.5 text-[0.93rem] font-semibold text-white transition-colors hover:bg-sky-dark"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                List your service
+                Sign up to List
               </Link>
             </>
           )}
         </div>
 
-        <button
-          type="button"
-          className="rounded-full p-2 text-ink hover:bg-canvas lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-1 xl:hidden">
+          {/* Waits for the saved session so members don't see "Sign in" flash by. */}
+          {hydrated && (
+            <Link
+              href={signedIn ? getDashboardRoute(user) : LINKS.signIn}
+              className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-line px-3 text-sm font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-canvas"
+            >
+              {signedIn ? "Dashboard" : "Sign in"}
+            </Link>
+          )}
+          <button
+            type="button"
+            className="rounded-full p-1.5 text-ink hover:bg-canvas min-[380px]:p-2"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {open && (
         <div
           id="mobile-menu"
-          className="border-t border-line bg-white px-5 pb-5 pt-2 sm:px-8 lg:hidden"
+          className="border-t border-line bg-white px-5 pb-5 pt-2 sm:px-8 xl:hidden"
         >
           <nav aria-label="Mobile" className="flex flex-col">
             {NAV_LINKS.map((l) => (
@@ -117,35 +128,20 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          {signedIn ? (
-            <Link
-              href={getDashboardRoute(user)}
-              className="mt-3 block rounded-full bg-sky px-4 py-2.5 text-center font-semibold text-white"
-            >
-              Go to dashboard
-            </Link>
-          ) : (
+          {!signedIn && (
             <div className="mt-3 grid gap-2">
               <Link
                 href={LINKS.signUpLister}
                 className="rounded-full bg-sky px-4 py-2.5 text-center font-semibold text-white"
               >
-                List your service
+                Sign up to List
               </Link>
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href={LINKS.signIn}
-                  className="rounded-full border border-line px-4 py-2.5 text-center font-semibold"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href={LINKS.signUpBuyer}
-                  className="rounded-full border border-line px-4 py-2.5 text-center font-semibold"
-                >
-                  Sign up to vouch
-                </Link>
-              </div>
+              <Link
+                href={LINKS.signUpBuyer}
+                className="rounded-full border border-line px-4 py-2.5 text-center font-semibold"
+              >
+                Sign up to Vouch
+              </Link>
             </div>
           )}
         </div>

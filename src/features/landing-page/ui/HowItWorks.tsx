@@ -45,7 +45,7 @@ const FLOWS: Record<Mode, { label: string; steps: Step[]; cta: { label: string; 
         text: "Add photos, your price and availability. People contact you directly.",
       },
     ],
-    cta: { label: "List your service", href: "/auth/signup?role=LISTER" },
+    cta: { label: "Sign up to List", href: "/auth/signup?role=LISTER" },
   },
 };
 

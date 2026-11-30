@@ -252,7 +252,7 @@ export default function ServicesPage({
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 font-semibold text-white hover:bg-ink/90"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  List your service
+                  Sign up to List
                 </Link>
               </div>
             )}
@@ -363,7 +363,7 @@ function EmptyState({
             href="/auth/signup?role=LISTER"
             className="rounded-full bg-sky px-5 py-2.5 font-semibold text-white hover:bg-sky-dark"
           >
-            List your service
+            Sign up to List
           </Link>
         )}
       </div>

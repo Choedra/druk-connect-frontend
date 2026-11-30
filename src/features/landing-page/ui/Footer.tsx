@@ -18,8 +18,8 @@ const COLUMNS = [
   {
     title: "Bhutanese Marketplace",
     links: [
-      { label: "List your service", href: "/auth/signup?role=LISTER" },
-      { label: "Sign up to vouch", href: "/auth/signup?role=BUYER" },
+      { label: "Sign up to List", href: "/auth/signup?role=LISTER" },
+      { label: "Sign up to Vouch", href: "/auth/signup?role=BUYER" },
       { label: "Sign in", href: "/auth/login" },
     ],
   },
