@@ -6,7 +6,7 @@ const linkClass =
   "font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition hover:decoration-ink";
 
 /**
- * Shown under the sign-in and sign-up buttons.
+ * Shown under the sign-up button.
  * Submitting the form counts as accepting the terms and privacy policy.
  *
  * Pass `terms` to link straight to one role's terms (for example "listers"

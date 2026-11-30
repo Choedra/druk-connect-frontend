@@ -15,7 +15,6 @@ import {
   inputRest,
   Button,
 } from "../Primitives";
-import { LegalNotice } from "../LegalNotice";
 
 interface SignInFormProps {
   onSubmit: (data: { email: string; password: string }) => void;
@@ -85,8 +84,8 @@ export function SignInForm({
   return (
     <div className="animate-step">
       <StepHeading
-        title="Welcome back"
-        description="Sign in to your Bhutanese Marketplace account and get back to the community."
+        title="Welcome to Bhutanese Marketplace"
+        description="Already a member? Sign in to your Bhutanese Marketplace account and get back to the community."
       />
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-4">
@@ -170,17 +169,6 @@ export function SignInForm({
             {isLoading ? "Signing in" : "Sign in"}
           </Button>
 
-          <LegalNotice />
-
-          <p className="mt-5 text-center text-[13.5px] text-faint">
-            Don&apos;t have enough vouch?{" "}
-            <Link
-              href="/auth/vouch-recovery"
-              className="font-medium text-ink underline underline-offset-4"
-            >
-              Click here.
-            </Link>
-          </p>
           <p className="mt-5 text-center text-[13.5px] text-faint">
             New to Bhutanese Marketplace?{" "}
             <Link
