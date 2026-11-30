@@ -257,7 +257,7 @@ export default function NewListingPage() {
           </section>
 
           <section data-step={1} hidden={step !== 1} className="space-y-5 p-5 sm:p-8">
-            <StepTitle title="Where you offer it" description="Buyers filter by city, so be specific." />
+            <StepTitle title="Where you offer it" description="Buyers filter by state, so be specific." />
 
             <Field label="Suburb" name="suburb" placeholder="e.g. Parramatta" autoComplete="address-level2" required />
 

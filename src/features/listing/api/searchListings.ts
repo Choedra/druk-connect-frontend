@@ -15,8 +15,8 @@ export async function searchListings(
     searchParams.set("category", params.category);
   }
 
-  if (params.city) {
-    searchParams.set("city", params.city);
+  if (params.state) {
+    searchParams.set("state", params.state);
   }
 
   if (params.q) {

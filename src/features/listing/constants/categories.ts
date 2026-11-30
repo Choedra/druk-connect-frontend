@@ -97,23 +97,6 @@ export function isListingCategory(
   return LISTING_CATEGORIES.includes(value as ListingCategory);
 }
 
-export const LISTING_CITIES = [
-  "Melbourne",
-  "Sydney",
-  "Brisbane",
-  "Adelaide",
-  "Perth",
-  "Canberra",
-] as const;
-
-export type ListingCity = (typeof LISTING_CITIES)[number];
-
-export function isListingCity(
-  value: string | null | undefined,
-): value is ListingCity {
-  return LISTING_CITIES.includes(value as ListingCity);
-}
-
 /**
  * Australian states and territories. `code` matches the `state` field saved on
  * listings (e.g. "VIC"); `name` is what people see in dropdowns and headings.

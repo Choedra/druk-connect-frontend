@@ -17,24 +17,25 @@ import {
 import { SearchForm } from "@/src/features/landing-page/ui/SearchForm";
 import {
   isListingCategory,
-  isListingCity,
+  isListingState,
+  stateName,
 } from "@/src/features/listing/constants/categories";
 import { useSearchListings } from "@/src/features/listing/hooks/useSearchListings";
 import { FilterBar } from "./ui/FilterBar";
 
 const PAGE_SIZE = 12;
 
-type Filters = { q?: string; city?: string; category?: string; page: number };
+type Filters = { q?: string; state?: string; category?: string; page: number };
 
-/** Reads and validates filters from the URL. Unknown cities/categories are ignored. */
+/** Reads and validates filters from the URL. Unknown states/categories are ignored. */
 function readFilters(params: URLSearchParams): Filters {
   const q = params.get("q")?.trim() || undefined;
-  const city = params.get("city");
+  const state = params.get("state");
   const category = params.get("category");
   const page = Number(params.get("page"));
   return {
     q,
-    city: isListingCity(city) ? city : undefined,
+    state: isListingState(state) ? state : undefined,
     category: isListingCategory(category) ? category : undefined,
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
@@ -46,7 +47,7 @@ function buildHref(
   current: Filters,
   changes: {
     q?: string | null;
-    city?: string | null;
+    state?: string | null;
     category?: string | null;
     page?: number;
   },
@@ -55,16 +56,17 @@ function buildHref(
   const qs = new URLSearchParams();
   if (next.q) qs.set("q", next.q);
   if (next.category) qs.set("category", next.category);
-  if (next.city) qs.set("city", next.city);
+  if (next.state) qs.set("state", next.state);
   if (next.page && next.page > 1) qs.set("page", String(next.page));
   const s = qs.toString();
   return s ? `${basePath}?${s}` : basePath;
 }
 
-function headingFor({ q, city, category }: Filters) {
-  if (q) return `Results for “${q}”${city ? ` in ${city}` : ""}`;
-  if (category) return `${category} in ${city ?? "Australia"}`;
-  if (city) return `Services in ${city}`;
+function headingFor({ q, state, category }: Filters) {
+  const place = state ? stateName(state) : undefined;
+  if (q) return `Results for “${q}”${place ? ` in ${place}` : ""}`;
+  if (category) return `${category} in ${place ?? "Australia"}`;
+  if (place) return `Services in ${place}`;
   return "All services";
 }
 
@@ -80,14 +82,14 @@ export default function ServicesPage({
   variant = "public",
 }: ServicesPageProps) {
   const filters = readFilters(useSearchParams());
-  const hasFilters = Boolean(filters.q || filters.city || filters.category);
+  const hasFilters = Boolean(filters.q || filters.state || filters.category);
   const hrefFor = (changes: Parameters<typeof buildHref>[2]) =>
     buildHref(basePath, filters, changes);
   const inDashboard = variant === "dashboard";
 
   const { data, isLoading, isError, isFetching, refetch } = useSearchListings({
     q: filters.q,
-    city: filters.city,
+    state: filters.state,
     category: filters.category,
     page: filters.page,
     size: PAGE_SIZE,
@@ -128,11 +130,12 @@ export default function ServicesPage({
           </h1>
           {/* key resets the uncontrolled input when the URL changes */}
           <SearchForm
-            key={`${filters.q}-${filters.city}-${filters.category}`}
+            key={`${filters.q}-${filters.state}-${filters.category}`}
             action={basePath}
             size="md"
             defaultQuery={filters.q}
             category={filters.category}
+            defaultState={filters.state}
             // In the dashboard the state picker is in the filter bar below.
             showState={!inDashboard}
             singleRow={inDashboard}
@@ -143,6 +146,7 @@ export default function ServicesPage({
 
       <FilterBar
         activeCategory={filters.category}
+        activeState={filters.state}
         hrefFor={hrefFor}
         variant={inDashboard ? "dashboard" : "public"}
       />
@@ -321,17 +325,17 @@ function EmptyState({
   showListCta,
 }: {
   filters: Filters;
-  hrefFor: (c: { city?: null }) => string;
+  hrefFor: (c: { state?: null }) => string;
   basePath: string;
   showListCta: boolean;
 }) {
-  const where = filters.city ? ` in ${filters.city}` : "";
+  const where = filters.state ? ` in ${stateName(filters.state)}` : "";
   const title = filters.q
     ? `No results for “${filters.q}”${where}`
     : `No services${where} yet`;
   const detail = filters.category
-    ? `There's nothing in ${filters.category}${where} yet. Try another category or all cities.`
-    : "Try fewer words, another category or all cities.";
+    ? `There's nothing in ${filters.category}${where} yet. Try another category or all states.`
+    : "Try fewer words, another category or all states.";
   return (
     <div className="mt-5 flex flex-col items-center rounded-3xl border border-dashed border-line px-6 py-16 text-center">
       <span className="grid h-14 w-14 place-items-center rounded-full bg-canvas text-muted">
@@ -340,12 +344,12 @@ function EmptyState({
       <h2 className="mt-5 text-2xl font-bold">{title}</h2>
       <p className="mt-2 max-w-md text-muted">{detail}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {filters.city && (
+        {filters.state && (
           <Link
-            href={hrefFor({ city: null })}
+            href={hrefFor({ state: null })}
             className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-ink/30"
           >
-            Search all cities
+            Search all states
           </Link>
         )}
         <Link

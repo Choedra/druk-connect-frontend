@@ -17,33 +17,33 @@ const PROMISES = [
 export function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-line bg-canvas">
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14 lg:pb-24 lg:pt-20">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 py-7 sm:px-8 sm:pb-16 sm:pt-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14 lg:pb-24 lg:pt-20">
         {/* Message and search */}
-        <div>
-          <h1 className="max-w-2xl text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[3.6rem]">
+        <div className="min-w-0">
+          <h1 className="max-w-2xl text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-6xl sm:leading-[1.04] lg:text-[3.6rem]">
             Buy, sell and find help from your community in Australia
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
+          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted sm:mt-6 sm:text-lg">
             The marketplace for Bhutanese people living in Australia. Rooms, food, jobs and trusted
             services from people near you.
           </p>
 
-          <SearchForm className="mt-9 max-w-2xl" />
+          <SearchForm compactOnPhone className="mt-5 max-w-2xl sm:mt-9" />
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted">Popular:</span>
+          <div className="no-scrollbar -mx-5 mt-3 flex items-center gap-2 overflow-x-auto px-5 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <span className="hidden text-sm text-muted sm:inline">Popular:</span>
             {QUICK_CATEGORIES.map((c) => (
               <Link
                 key={c}
                 href={`/services?category=${encodeURIComponent(c)}`}
-                className="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-sky hover:text-sky"
+                className="shrink-0 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-sky hover:text-sky"
               >
                 {c}
               </Link>
             ))}
           </div>
 
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-6">
+          <ul className="mt-10 hidden flex-wrap gap-x-6 gap-y-3 border-t border-line pt-6 sm:flex">
             {PROMISES.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Icon className="h-4.5 w-4.5 text-pine" aria-hidden="true" />
@@ -54,7 +54,10 @@ export function Hero() {
         </div>
 
         {/* Live proof: the newest real listings */}
-        <HeroBoard />
+        {/* Phones go straight to "Services near you" instead of showing both. */}
+        <div className="hidden sm:block">
+          <HeroBoard />
+        </div>
       </div>
     </section>
   );

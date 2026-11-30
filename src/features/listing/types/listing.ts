@@ -79,7 +79,8 @@ export type ListingSearchResult = {
 
 export type SearchListingsParams = {
   category?: string;
-  city?: string;
+  /** State code, e.g. "VIC". */
+  state?: string;
   q?: string;
   page?: number;
   size?: number;

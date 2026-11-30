@@ -10,8 +10,13 @@ export default function Home() {
   return (
     <main id="main" className="bg-white font-landing text-ink">
       <Hero />
-      <TrustBand />
-      <RecentListings />
+      {/* Phones see listings straight after the search; wider screens show the trust band first. */}
+      <div className="flex flex-col">
+        <RecentListings />
+        <div className="sm:-order-1">
+          <TrustBand />
+        </div>
+      </div>
       <CategorySection />
       <HowItWorks />
       <CtaSection />

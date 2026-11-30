@@ -14,6 +14,8 @@ type SearchFormProps = {
   showState?: boolean;
   /** Keep input and button on one row on phones too (use with showState={false}). */
   singleRow?: boolean;
+  /** One row on phones, without the state picker; wider screens keep the full form. */
+  compactOnPhone?: boolean;
   size?: "lg" | "md";
   className?: string;
 };
@@ -29,6 +31,7 @@ export function SearchForm({
   category,
   showState = true,
   singleRow = false,
+  compactOnPhone = false,
   size = "lg",
   className = "",
 }: SearchFormProps) {
@@ -41,13 +44,15 @@ export function SearchForm({
       className={`flex gap-2 border border-line bg-white text-left ${
         singleRow
           ? "items-center rounded-full p-1.5"
-          : "flex-col rounded-3xl p-2 sm:flex-row sm:items-center sm:rounded-full"
+          : compactOnPhone
+            ? "items-center rounded-full p-1.5 sm:p-2"
+            : "flex-col rounded-3xl p-2 sm:flex-row sm:items-center sm:rounded-full"
       } ${
         lg ? "shadow-[0_24px_60px_-24px_rgba(15,23,42,0.25)]" : ""
       } ${className}`}
     >
       <label
-        className={`flex min-w-0 flex-1 items-center gap-3 ${singleRow ? "px-3" : "px-4"} ${lg ? "py-2.5" : "py-1.5"}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 ${singleRow ? "px-3" : compactOnPhone ? "px-3 sm:px-4" : "px-4"} ${lg ? "py-2.5" : "py-1.5"}`}
       >
         <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
         <span className="sr-only">What do you need help with?</span>
@@ -55,14 +60,16 @@ export function SearchForm({
           name="q"
           type="search"
           defaultValue={defaultQuery}
-          placeholder={singleRow ? "Search services" : "Search services or providers"}
+          placeholder={singleRow || compactOnPhone ? "Search services" : "Search services or providers"}
           className="w-full bg-transparent text-base text-ink placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
       </label>
 
       {showState ? (
         <label
-          className={`flex items-center gap-2 border-t border-line px-4 sm:border-l sm:border-t-0 ${lg ? "py-2.5" : "py-1.5"}`}
+          className={`items-center gap-2 border-t border-line px-4 sm:flex sm:border-l sm:border-t-0 ${
+            compactOnPhone ? "hidden" : "flex"
+          } ${lg ? "py-2.5" : "py-1.5"}`}
         >
           <MapPin className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
           <span className="sr-only">State</span>
@@ -90,7 +97,7 @@ export function SearchForm({
       <button
         type="submit"
         className={`rounded-full bg-sky font-semibold text-white transition-colors hover:bg-sky-dark ${
-          lg ? "px-7 py-3.5" : "px-6 py-2.5"
+          compactOnPhone ? "px-5 py-2.5 sm:px-7 sm:py-3.5" : lg ? "px-7 py-3.5" : "px-6 py-2.5"
         }`}
       >
         Search

@@ -6,7 +6,13 @@ import type { ListingSearchResult } from "@/src/features/listing/types/listing";
 import { formatListingPrice } from "@/src/features/listing/ui/ListerListingRow";
 
 /** A service as a compact row (photo, title, price, place) for phone-sized lists. */
-export function ServiceRow({ listing }: { listing: ListingSearchResult }) {
+export function ServiceRow({
+  listing,
+  hrefBase = "/buyer-dashboard/services",
+}: {
+  listing: ListingSearchResult;
+  hrefBase?: string;
+}) {
   const meta = getCategoryMeta(listing.listingCategory);
   const Icon = meta.icon;
   const image = [...(listing.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)[0];
@@ -17,7 +23,7 @@ export function ServiceRow({ listing }: { listing: ListingSearchResult }) {
       : formatListingPrice(listing);
 
   return (
-    <Link href={`/buyer-dashboard/services/${listing.id}`} className="flex gap-3 p-4">
+    <Link href={`${hrefBase}/${listing.id}`} className="flex gap-3 p-4">
       <div className={`grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl ${image ? "bg-canvas" : meta.tile}`}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- images come from the backend host
