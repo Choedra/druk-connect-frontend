@@ -1,3 +1,4 @@
+import { WebsiteVisitTracker } from "../shared/analytics/WebsiteVisitTracker";
 import type { Metadata } from "next";
 import { Inter, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -51,7 +52,7 @@ export default function RootLayout({
       className={`${newsreader.variable} ${inter.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body suppressHydrationWarning>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider><WebsiteVisitTracker />{children}</QueryProvider>
       </body>
     </html>
   );

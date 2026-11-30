@@ -40,6 +40,7 @@ export default function SignInPage({ redirectTo, passwordReset = false }: { redi
             useAuthStore.getState().clearSession();
             useVouchRecoveryStore.getState().start(response);
             setServerError(response.message);
+            router.push("/auth/vouch-recovery");
             return;
           }
           if (

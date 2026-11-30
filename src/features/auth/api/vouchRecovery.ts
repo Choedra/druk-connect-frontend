@@ -67,6 +67,7 @@ export interface RecoveryVouchCount {
   requiredVouches: number;
   remainingVouches: number;
   requirementMet: boolean;
+  appealRequired: boolean;
 }
 
 export const getRecoveryVouchCount = (signal?: AbortSignal) =>

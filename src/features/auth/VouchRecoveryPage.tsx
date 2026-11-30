@@ -1,5 +1,6 @@
 "use client";
 
+import { VouchAppealForm } from "./VouchAppealForm";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ProfileAvatar } from "@/src/features/profile/ProfileAvatar";
@@ -85,7 +86,8 @@ export default function VouchRecoveryPage() {
       <div className="mx-auto max-w-2xl space-y-6">
         <Link href="/auth/login" className="text-brand underline">Back to sign in</Link>
         <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Restore your access</h1>
-        <p className="text-muted">Request another vouch from a registered Buyer or invite someone by email.</p>
+        <p className="text-muted">Submit any required appeal, then request vouches if you need more to restore your access.</p>
+        {session && <VouchAppealForm compact/>}
         {error && <p role="alert" className="rounded-lg bg-danger-tint p-4 text-danger">{error}</p>}
         {notice && <p role="status" className="rounded-lg bg-brand-tint p-4">{notice}</p>}
         {!session ? (
@@ -115,14 +117,16 @@ export default function VouchRecoveryPage() {
           <>
             <section className="space-y-3 rounded-xl border border-line-strong bg-surface p-5">
               <h2 className="text-xl font-medium">Your vouch progress</h2>
-              <p>You currently have {vouchCount.data?.activeVouches ?? session.activeVouchCount} active vouches out of {vouchCount.data?.requiredVouches ?? session.requiredVouchCount} required. You need {vouchCount.data?.remainingVouches ?? session.vouchesNeeded} more to restore full access.</p>
+              {vouchCount.data?.appealRequired && <p role="alert" className="rounded-lg bg-danger-tint p-3 text-danger">Your login is restricted until an admin approves your vouch appeal, regardless of your remaining active vouches. Submit the appeal above.</p>}
+              <p>You currently have {vouchCount.data?.activeVouches ?? session.activeVouchCount} active vouches out of {vouchCount.data?.requiredVouches ?? session.requiredVouchCount} required. {vouchCount.data?.appealRequired ? "Appeal approval is required before full access can be restored." : `You need ${vouchCount.data?.remainingVouches ?? session.vouchesNeeded} more to restore full access.`}</p>
               {requestCount.data && <p>Pending vouch requests: {requestCount.data.pendingRequestCount}</p>}
               {(vouchCount.isPending || requestCount.isPending) && <p role="status" className="text-sm text-muted">Checking your progress…</p>}
               {vouchCount.error && <p role="alert" className="text-danger">{vouchCount.error.message}</p>}
               {requestCount.error && <p role="alert" className="text-danger">{requestCount.error.message}</p>}
-              <p className="text-sm text-muted">Progress updates automatically every five seconds. Once you meet the requirement, we’ll take you to sign in.</p>
+              <p className="text-sm text-muted">Progress updates automatically every five seconds. Once any required appeal is approved and you have enough active vouches, we’ll take you to sign in.</p>
               <Button variant="secondary" loading={vouchCount.isFetching || requestCount.isFetching} onClick={() => { void vouchCount.refetch(); void requestCount.refetch(); }}>Refresh progress</Button>
             </section>
+            {vouchCount.data && !vouchCount.data.appealRequired && <>
             <section className="space-y-4 rounded-xl border border-line-strong bg-surface p-5">
               <h2 className="text-xl font-medium">Find a registered Buyer</h2>
               <div className="space-y-3">
@@ -160,6 +164,7 @@ export default function VouchRecoveryPage() {
                 {invite.isError && <p role="alert" className="rounded-lg bg-danger-tint p-3 text-sm text-danger">{invite.error.message || "Unable to send invitation. Please try again."}</p>}
               </form>
             </section>
+            </>}
             <Button variant="quiet" onClick={() => { clear(); resetFeedback(); }}>End recovery session</Button>
           </>
         )}

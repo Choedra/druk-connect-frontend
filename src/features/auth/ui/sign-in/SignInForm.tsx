@@ -160,6 +160,7 @@ export function SignInForm({
         {serverError && (
           <div className="rounded-[10px] border border-danger/20 bg-danger-tint px-3.5 py-3 text-[13px] leading-5 text-danger">
             {serverError}
+            {/vouch/i.test(serverError) && <p className="mt-2"><Link href="/auth/vouch-recovery" className="font-semibold underline">Don’t have enough vouches? Click here</Link></p>}
           </div>
         )}
 
