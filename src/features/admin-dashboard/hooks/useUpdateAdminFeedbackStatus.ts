@@ -5,6 +5,7 @@ import type { AdminFeedbackStatus } from "../api/updateAdminFeedbackStatus";
 type UpdateStatusVariables = {
   feedbackId: string;
   status: AdminFeedbackStatus;
+  reason: string;
 };
 
 export function useUpdateAdminFeedbackStatus() {

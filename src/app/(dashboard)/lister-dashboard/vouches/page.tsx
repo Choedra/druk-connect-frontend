@@ -1,5 +1,6 @@
 "use client";
 
+import { VouchAppealForm } from "@/src/features/auth/VouchAppealForm";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Mail, Phone, Search, ShieldCheck, Star, X } from "lucide-react";
@@ -23,6 +24,7 @@ export default function VouchesPage() {
   const userId = useAuthStore(state => state.user?.id);
   return <div className="space-y-10">
     <PageHeader title="Vouches" description="Build trust in the community by asking people you know to vouch for you and see who supports your account." />
+    {userId && <VouchAppealForm compact />}
     {userId && <ListerVouches key={userId} userId={userId} />}
   </div>;
 }

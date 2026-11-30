@@ -1,5 +1,6 @@
 "use client";
 
+import { WebsiteVisitChart } from "@/src/features/admin-dashboard/WebsiteVisitChart";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -213,6 +214,8 @@ export default function DashboardPage() {
           })}
         </p>
       </section>
+
+      <WebsiteVisitChart />
 
       {/* Quick actions */}
       <section className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">

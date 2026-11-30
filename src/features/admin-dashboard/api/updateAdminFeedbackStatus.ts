@@ -6,11 +6,13 @@ export type AdminFeedbackStatus = "NEW" | "IN_PROGRESS" | "RESOLVED";
 type UpdateAdminFeedbackStatusParams = {
   feedbackId: string;
   status: AdminFeedbackStatus;
+  reason: string;
 };
 
 export async function updateAdminFeedbackStatus({
   feedbackId,
   status,
+  reason,
 }: UpdateAdminFeedbackStatusParams): Promise<AdminFeedbackItem> {
   const response = await apiFetch(
     `/api/v1/admin/feedback/${encodeURIComponent(feedbackId)}/status`,
@@ -19,7 +21,7 @@ export async function updateAdminFeedbackStatus({
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, reason }),
     },
   );
 
