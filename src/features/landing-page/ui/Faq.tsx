@@ -11,6 +11,10 @@ const FAQS = [
     a: "No. Joining is free and there are no listing fees. You agree prices and payment directly with the provider.",
   },
   {
+    q: "What is a Voucher?",
+    a: "A Voucher is a community member who knows a provider and vouches for them, confirming their business is genuine and scam-free. Vouching is done through a free account (choose “Sign up to Vouch”), and a Voucher can withdraw their vouch if they learn the provider is scamming.",
+  },
+  {
     q: "Why do providers need two vouches?",
     a: "Vouches are how the community shows it knows and trusts someone. A provider needs two members to vouch for them before they can post, and you can see who vouched on each listing.",
   },
