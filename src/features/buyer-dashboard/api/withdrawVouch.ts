@@ -3,6 +3,7 @@ import {
   WithdrawVouchRequest,
   WithdrawVouchResponse,
 } from "../types/vouchRequest";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function withdrawVouch(
   vouchId: string,
@@ -20,9 +21,7 @@ export async function withdrawVouch(
   );
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Unable to submit vouch withdrawal request.");
+    throw new Error(await readApiError(response, "Unable to submit vouch withdrawal request."));
   }
 
   return response.json();

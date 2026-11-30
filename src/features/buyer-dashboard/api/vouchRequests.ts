@@ -4,6 +4,7 @@ import type {
   IncomingVouchRequest,
   RespondVouchRequestResponse,
 } from "../types/vouchRequest";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getIncomingVouchRequests(): Promise<
   IncomingVouchRequest[]
@@ -13,9 +14,7 @@ export async function getIncomingVouchRequests(): Promise<
   });
 
   if (!response.ok) {
-    const error = await response.text();
-
-    throw new Error(error || "Unable to load incoming vouch requests.");
+    throw new Error(await readApiError(response, "Unable to load incoming vouch requests."));
   }
 
   return response.json();

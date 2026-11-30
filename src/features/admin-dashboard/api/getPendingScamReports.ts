@@ -3,6 +3,7 @@ import type {
   GetScamReportsParams,
   ScamReportsResponse,
 } from "../types/scamReport";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getPendingScamReports({
   page,
@@ -23,11 +24,7 @@ export async function getPendingScamReports({
   );
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(
-      message || `Failed to fetch scam reports (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to fetch scam reports (${response.status})`));
   }
 
   return (await response.json()) as ScamReportsResponse;

@@ -3,6 +3,7 @@ import type {
   SubmitMicroFeedbackRequest,
   SubmitMicroFeedbackResponse,
 } from "../types/feedback";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function submitMicroFeedback(
   data: SubmitMicroFeedbackRequest,
@@ -16,11 +17,7 @@ export async function submitMicroFeedback(
   });
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(
-      message || `Failed to submit feedback (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to submit feedback (${response.status})`));
   }
 
   return (await response.json()) as SubmitMicroFeedbackResponse;

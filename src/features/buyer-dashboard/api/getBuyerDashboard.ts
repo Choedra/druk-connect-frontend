@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import type { BuyerDashboardResponse } from "../types/buyerDashboard";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getBuyerDashboard(): Promise<BuyerDashboardResponse> {
   const response = await apiFetch("/api/v1/buyer/dashboard", {
@@ -7,9 +8,7 @@ export async function getBuyerDashboard(): Promise<BuyerDashboardResponse> {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Unable to load buyer dashboard analytics.");
+    throw new Error(await readApiError(response, "Unable to load buyer dashboard analytics."));
   }
 
   return response.json();

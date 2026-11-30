@@ -1,4 +1,5 @@
 import type { ListingsResponse } from "../types/listing";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getListings(
   page = 1,
@@ -12,9 +13,7 @@ export async function getListings(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to fetch listings");
+    throw new Error(await readApiError(res, "Failed to fetch listings"));
   }
 
   return res.json();

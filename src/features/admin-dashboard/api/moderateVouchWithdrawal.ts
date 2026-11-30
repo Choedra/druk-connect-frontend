@@ -4,6 +4,7 @@ import type {
   ModerateVouchWithdrawalRequest,
   ModerateVouchWithdrawalResponse,
 } from "../types/vouchWithdrawal";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function moderateVouchWithdrawal(
   withdrawalRequestId: string,
@@ -21,9 +22,7 @@ export async function moderateVouchWithdrawal(
   );
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Unable to moderate vouch withdrawal request.");
+    throw new Error(await readApiError(response, "Unable to moderate vouch withdrawal request."));
   }
 
   return response.json();

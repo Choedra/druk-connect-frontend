@@ -1,4 +1,5 @@
 import { apiFetch } from "@/src/lib/api/client";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getAdminFeedbackImage(feedbackId: string): Promise<Blob> {
   const response = await apiFetch(
@@ -7,10 +8,7 @@ export async function getAdminFeedbackImage(feedbackId: string): Promise<Blob> {
   );
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(
-      message || `Failed to fetch screenshot (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to fetch screenshot (${response.status})`));
   }
 
   return response.blob();

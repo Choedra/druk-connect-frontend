@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import type { AdminFeedbackItem } from "../types/adminFeedback";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export type AdminFeedbackStatus = "NEW" | "IN_PROGRESS" | "RESOLVED";
 
@@ -26,11 +27,7 @@ export async function updateAdminFeedbackStatus({
   );
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(
-      message || `Failed to update feedback status (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to update feedback status (${response.status})`));
   }
 
   return (await response.json()) as AdminFeedbackItem;

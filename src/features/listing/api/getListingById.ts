@@ -1,4 +1,5 @@
 import type { ListingDetails } from "../types/listing";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getListingById(
   listingId: string,
@@ -12,9 +13,7 @@ export async function getListingById(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to fetch listing");
+    throw new Error(await readApiError(res, "Failed to fetch listing"));
   }
 
   return res.json();

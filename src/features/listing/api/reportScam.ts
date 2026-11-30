@@ -1,4 +1,5 @@
 import { apiFetch } from "@/src/lib/api/client";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export type ReportScamRequest = {
   reason: string;
@@ -34,9 +35,7 @@ export async function reportScam(
   });
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Unable to submit scam report.");
+    throw new Error(await readApiError(response, "Unable to submit scam report."));
   }
 
   return response.json();

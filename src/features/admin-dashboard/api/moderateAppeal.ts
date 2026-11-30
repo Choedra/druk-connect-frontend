@@ -3,6 +3,7 @@ import type {
   ModerateAppealRequest,
   ModerateAppealResponse,
 } from "../types/adminAppeal";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function moderateAppeal(
   appealId: string,
@@ -20,10 +21,7 @@ export async function moderateAppeal(
   );
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(
-      message || `Failed to moderate appeal (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to moderate appeal (${response.status})`));
   }
 
   return (await response.json()) as ModerateAppealResponse;

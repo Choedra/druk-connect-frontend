@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import { SubmitReviewData, SubmitReviewResponse } from "../types/reviews";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function submitReview(
   listingId: string,
@@ -14,8 +15,7 @@ export async function submitReview(
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || "Failed to submit review");
+    throw new Error(await readApiError(response, "Failed to submit review"));
   }
 
   return response.json();

@@ -1,4 +1,5 @@
 import type { VouchCountResponse } from "../types/vouches";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getVouchCount(
   userId: string,
@@ -12,9 +13,7 @@ export async function getVouchCount(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to fetch vouch count");
+    throw new Error(await readApiError(res, "Failed to fetch vouch count"));
   }
 
   return res.json();

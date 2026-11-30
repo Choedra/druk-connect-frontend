@@ -1,4 +1,5 @@
 import { CreateVouchRequestPayload } from "../types/vouches";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function requestVouch(
   requesterUserId: string,
@@ -17,8 +18,6 @@ export async function requestVouch(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to request vouch");
+    throw new Error(await readApiError(res, "Failed to request vouch"));
   }
 }

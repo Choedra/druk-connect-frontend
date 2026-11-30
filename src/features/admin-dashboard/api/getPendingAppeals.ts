@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import type { PendingAppealsResponse } from "../types/adminAppeal";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 interface GetPendingAppealsParams {
   page?: number;
@@ -21,11 +22,7 @@ export async function getPendingAppeals({
   );
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(
-      message || `Failed to fetch pending appeals (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to fetch pending appeals (${response.status})`));
   }
 
   return (await response.json()) as PendingAppealsResponse;

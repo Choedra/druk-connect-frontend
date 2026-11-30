@@ -1,4 +1,5 @@
 import type { ListingsResponse, SearchListingsParams } from "../types/listing";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
@@ -30,8 +31,7 @@ export async function searchListings(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || "Failed to search listings");
+    throw new Error(await readApiError(res, "Failed to search listings"));
   }
 
   return res.json();

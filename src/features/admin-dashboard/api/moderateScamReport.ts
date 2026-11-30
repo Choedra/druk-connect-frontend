@@ -3,6 +3,7 @@ import type {
   ModerateScamReportRequest,
   ModerateScamReportResponse,
 } from "../types/scamReport";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function moderateScamReport(
   reportId: string,
@@ -20,11 +21,7 @@ export async function moderateScamReport(
   );
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(
-      message || `Failed to moderate report (${response.status})`,
-    );
+    throw new Error(await readApiError(response, `Failed to moderate report (${response.status})`));
   }
 
   return (await response.json()) as ModerateScamReportResponse;

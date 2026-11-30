@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import type { AdminFeedbackResponse } from "../types/adminFeedback";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 type GetAdminFeedbackParams = {
   page?: number;
@@ -23,9 +24,7 @@ export async function getAdminFeedback({
   );
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(message || `Failed to fetch feedback (${response.status})`);
+    throw new Error(await readApiError(response, `Failed to fetch feedback (${response.status})`));
   }
 
   return (await response.json()) as AdminFeedbackResponse;

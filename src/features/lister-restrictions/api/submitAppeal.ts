@@ -3,6 +3,7 @@ import type {
   SubmitAppealRequest,
   SubmitAppealResponse,
 } from "../types/listerAppeal";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function submitAppeal(
   data: SubmitAppealRequest,
@@ -16,9 +17,7 @@ export async function submitAppeal(
   });
 
   if (!response.ok) {
-    const message = await response.text();
-
-    throw new Error(message || `Failed to submit appeal (${response.status})`);
+    throw new Error(await readApiError(response, `Failed to submit appeal (${response.status})`));
   }
 
   return (await response.json()) as SubmitAppealResponse;

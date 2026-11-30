@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import { CreateListingData, CreateListingResponse } from "../types/listing";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function createListing(
   data: CreateListingData,
@@ -19,9 +20,7 @@ export async function createListing(
   });
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to create listing");
+    throw new Error(await readApiError(res, "Failed to create listing"));
   }
 
   return res.json();

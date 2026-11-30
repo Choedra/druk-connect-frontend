@@ -3,6 +3,7 @@ import {
   ModerateReviewData,
   ReviewModerationResponse,
 } from "../../reviews/types/reviews";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function moderateReview(
   reviewId: string,
@@ -20,9 +21,7 @@ export async function moderateReview(
   );
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Failed to moderate review");
+    throw new Error(await readApiError(response, "Failed to moderate review"));
   }
 
   return response.json();

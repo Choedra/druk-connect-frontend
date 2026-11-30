@@ -1,4 +1,5 @@
 import { InviteUserRequest, InviteUserResponse } from "../types/vouches";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function inviteUserByEmail(
   userId: string,
@@ -17,8 +18,7 @@ export async function inviteUserByEmail(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || "Failed to send invitation");
+    throw new Error(await readApiError(res, "Failed to send invitation"));
   }
 
   return res.json();

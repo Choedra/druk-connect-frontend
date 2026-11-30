@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import { AdminReviewsResponse } from "../../reviews/types/reviews";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export interface GetAdminReviewsParams {
   page?: number;
@@ -20,9 +21,7 @@ export async function getAdminReviews(
   );
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Failed to fetch admin reviews");
+    throw new Error(await readApiError(response, "Failed to fetch admin reviews"));
   }
 
   return response.json();

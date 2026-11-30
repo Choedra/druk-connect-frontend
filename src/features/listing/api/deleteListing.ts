@@ -1,4 +1,5 @@
 import { apiFetch } from "@/src/lib/api/client";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function deleteListing(listingId: string): Promise<void> {
   const response = await apiFetch(`/api/v1/listings/${listingId}`, {
@@ -6,8 +7,6 @@ export async function deleteListing(listingId: string): Promise<void> {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Failed to delete listing");
+    throw new Error(await readApiError(response, "Failed to delete listing"));
   }
 }

@@ -1,5 +1,6 @@
 import { apiFetch } from "@/src/lib/api/client";
 import { AdminDashboardResponse } from "../types/admin-dashboard";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function getAdminDashboard(): Promise<AdminDashboardResponse> {
   const response = await apiFetch("/api/v1/admin/dashboard", {
@@ -7,9 +8,7 @@ export async function getAdminDashboard(): Promise<AdminDashboardResponse> {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-
-    throw new Error(text || "Unable to load admin dashboard analytics.");
+    throw new Error(await readApiError(response, "Unable to load admin dashboard analytics."));
   }
 
   return response.json();

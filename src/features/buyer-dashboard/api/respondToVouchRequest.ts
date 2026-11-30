@@ -1,6 +1,7 @@
 import { apiFetch } from "@/src/lib/api/client";
 import { useAuthStore } from "../../auth/store/authStore";
 import type { RespondVouchRequestResponse } from "../types/vouchRequest";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function respondToVouchRequest(
   requestId: string,
@@ -26,9 +27,7 @@ export async function respondToVouchRequest(
   );
 
   if (!response.ok) {
-    const error = await response.text();
-
-    throw new Error(error || "Unable to respond to vouch request.");
+    throw new Error(await readApiError(response, "Unable to respond to vouch request."));
   }
 
   return response.json();

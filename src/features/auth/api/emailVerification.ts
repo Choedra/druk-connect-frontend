@@ -1,4 +1,5 @@
 import type { VerifyOtpRequest, VerifyOtpResponse } from "../types/signup";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function verifyOtp(
   data: VerifyOtpRequest,
@@ -16,9 +17,7 @@ export async function verifyOtp(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to verify OTP");
+    throw new Error(await readApiError(res, "Failed to verify OTP"));
   }
 
   return res.json();

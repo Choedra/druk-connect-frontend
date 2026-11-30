@@ -1,4 +1,5 @@
 import { VouchUserSearchResponse } from "../types/vouches";
+import { readApiError } from "@/src/lib/api/readApiError";
 
 export async function searchVouchUsers(
   userId: string,
@@ -18,9 +19,7 @@ export async function searchVouchUsers(
   );
 
   if (!res.ok) {
-    const text = await res.text();
-
-    throw new Error(text || "Failed to search members");
+    throw new Error(await readApiError(res, "Failed to search members"));
   }
 
   return res.json();
