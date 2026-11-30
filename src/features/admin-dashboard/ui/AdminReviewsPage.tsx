@@ -6,6 +6,7 @@ import { AdminReview } from "../../reviews/types/reviews";
 import { useAdminReviews } from "../hooks/useAdminReviews";
 import { useModerateReview } from "../hooks/useModerateReview";
 import { PageHeader } from "@/src/shared/dashboard/PageHeader";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 export default function AdminReviewsPage() {
   const [page, setPage] = useState(1);
@@ -23,13 +24,16 @@ export default function AdminReviewsPage() {
   const reviews = data?.reviews ?? [];
 
   const handleApprove = (review: AdminReview) => {
-    moderateReviewMutation.mutate({
-      reviewId: review.reviewId,
-      data: {
-        action: "APPROVE",
-        reason: "Your review is approved",
+    moderateReviewMutation.mutate(
+      {
+        reviewId: review.reviewId,
+        data: {
+          action: "APPROVE",
+          reason: "Your review is approved",
+        },
       },
-    });
+      { onSuccess: () => showSuccess("Review approved.") },
+    );
   };
 
   const handleReject = (review: AdminReview) => {
@@ -52,6 +56,7 @@ export default function AdminReviewsPage() {
       {
         onSuccess: () => {
           setSelectedReview(null);
+          showSuccess("Review rejected.");
         },
       },
     );

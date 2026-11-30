@@ -9,6 +9,7 @@ import VouchRequestSkeleton from "./VouchRequestSkeleton";
 import VouchRequestCard, { type RespondingState } from "./VouchRequestCard";
 import { VoucherTermsNotice } from "@/src/features/legal/VoucherTermsNotice";
 import { SectionHeader, buttonSecondary } from "@/src/shared/dashboard/PageHeader";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 export function IncomingVouchRequests() {
   const {
@@ -30,6 +31,7 @@ export function IncomingVouchRequests() {
     respondToVouchRequest(
       { requestId, accept },
       {
+        onSuccess: () => showSuccess(accept ? "Vouch request accepted." : "Vouch request declined."),
         onSettled: () => setResponding(null),
       },
     );

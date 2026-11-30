@@ -11,6 +11,7 @@ import { useUpdateListing } from "@/src/features/listing/hooks/useUpdateListing"
 import { EditListingModal } from "@/src/features/listing/ui/EditListingModal";
 import { ListerListingRow } from "@/src/features/listing/ui/ListerListingRow";
 import { PageHeader, buttonPrimary } from "@/src/shared/dashboard/PageHeader";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 const STATUS_OPTIONS = ["All", "Active", "Draft", "Paused"];
 
@@ -60,6 +61,7 @@ export default function ListingsPage() {
     setDeletingListingId(listing.id);
 
     deleteListingMutation.mutate(listing.id, {
+      onSuccess: () => showSuccess("Listing deleted."),
       onSettled: () => {
         setDeletingListingId(null);
       },
@@ -157,6 +159,7 @@ export default function ListingsPage() {
               {
                 onSuccess: () => {
                   setEditingListing(null);
+                  showSuccess("Listing updated.");
                 },
               },
             );

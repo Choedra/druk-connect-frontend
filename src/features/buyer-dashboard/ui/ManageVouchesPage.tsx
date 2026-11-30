@@ -12,6 +12,7 @@ import EmptyVouches from "./EmptyVouches";
 import WithdrawVouchModal from "./WithdrawVouchModal";
 import VouchCard from "./VouchCard";
 import { PageHeader } from "@/src/shared/dashboard/PageHeader";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 export default function ManageVouchesPage() {
   const { data, isLoading, isError, error } = useGivenVouches();
@@ -73,6 +74,7 @@ export default function ManageVouchesPage() {
       });
 
       handleCloseWithdrawal();
+      showSuccess("Withdrawal request sent for review.");
     } catch {
       // The mutation error is displayed by the modal.
     }

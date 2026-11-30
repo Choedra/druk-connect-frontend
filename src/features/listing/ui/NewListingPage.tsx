@@ -12,6 +12,7 @@ import type { AvailabilityDay } from "../utils/availability";
 import MicroFeedbackForm from "../../feedback/ui/MicroFeedbackForm";
 import { LISTING_CATEGORIES } from "../constants/categories";
 import { PageHeader } from "@/src/shared/dashboard/PageHeader";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 /** The form is split into short steps so it is comfortable on a phone. */
 const STEPS = ["Service", "Location", "Availability & price", "Photos"] as const;
@@ -105,6 +106,7 @@ export default function NewListingPage() {
       {
         onSuccess: () => {
           setShowMicroFeedback(true);
+          showSuccess("Listing created.");
         },
         onError: (error) => {
           setServerError(

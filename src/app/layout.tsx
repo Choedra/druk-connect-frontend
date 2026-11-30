@@ -4,6 +4,7 @@ import { Inter, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 import { QueryProvider } from "../providers/query-provider";
+import { Toaster } from "../shared/ui/toast";
 
 const newsreader = Newsreader({
   variable: "--font-newsreader",
@@ -53,6 +54,7 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <QueryProvider><WebsiteVisitTracker />{children}</QueryProvider>
+        <Toaster />
       </body>
     </html>
   );

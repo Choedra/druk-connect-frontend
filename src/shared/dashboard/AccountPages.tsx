@@ -7,6 +7,7 @@ import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { ProfileAvatar } from "@/src/features/profile/ProfileAvatar";
 import { getProfile, saveProfile, uploadPhoto, removePhoto, savePrivacy, startContactChange, verifyContactChange, type Profile, type ContactChallenge } from "@/src/features/profile/api";
 import { PageHeader } from "./PageHeader";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 const input = "mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm text-ink outline-none focus:border-sky focus:ring-2 focus:ring-sky/15 disabled:bg-canvas";
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sky px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
@@ -100,7 +101,7 @@ function ProfileEditor({ profile, roleLabel }: { profile: Profile; roleLabel: st
       {([ ["EMAIL", "Email", profile.email, Mail], ["PHONE", "Phone number", profile.phoneNumber, Phone] ] as const).map(([channel, label, value, Icon]) => <div key={channel} className="flex flex-wrap items-center gap-3 border-b border-line py-5 last:border-0">
         <Icon className="h-5 w-5 text-muted" /><div className="min-w-0 flex-1"><p className="text-xs text-muted">{label}</p><p className="break-all text-sm font-medium text-ink">{value}</p></div><button type="button" className={secondary} onClick={() => setContact(channel)}>Change</button>
       </div>)}
-      {contact && <ContactEditor key={contact} channel={contact} onCancel={() => setContact(null)} onSaved={value => { saved(value); setContact(null); }} />}
+      {contact && <ContactEditor key={contact} channel={contact} onCancel={() => setContact(null)} onSaved={value => { saved(value); setContact(null); showSuccess(contact === "EMAIL" ? "Email updated." : "Phone number updated."); }} />}
     </section>
   </>;
 }

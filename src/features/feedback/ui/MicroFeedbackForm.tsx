@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSubmitMicroFeedback } from "../hooks/useSubmitMicroFeedback";
+import { showSuccess } from "@/src/shared/ui/toast";
 
 const ratings = [
   { value: "EASY", label: "Easy", emoji: "😊" },
@@ -31,6 +32,7 @@ export default function MicroFeedbackForm({ onDone }: Props) {
         comment: comment.trim() || undefined,
       });
 
+      showSuccess("Thanks for your feedback.");
       onDone();
     } catch {
       setErrorMessage(
