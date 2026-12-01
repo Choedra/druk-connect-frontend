@@ -159,9 +159,8 @@ export default function FeedbackForm({ onClose }: Props) {
               }
               className="w-full rounded-md border border-line bg-background px-3 py-3 text-sm text-ink"
             >
-              <option value="LISTER">Lister / Service provider</option>
+              <option value="LISTER">Lister</option>
               <option value="BUYER">Buyer</option>
-              <option value="PROVIDER">Provider</option>
             </select>
           </div>
 

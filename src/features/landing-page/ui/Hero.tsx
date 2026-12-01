@@ -10,7 +10,7 @@ const QUICK_CATEGORIES = LISTING_CATEGORIES.slice(0, 4);
 
 const PROMISES = [
   { icon: Gift, text: "Free to browse and post" },
-  { icon: BadgeCheck, text: "Every provider vouched for" },
+  { icon: BadgeCheck, text: "Every lister vouched for" },
   { icon: Star, text: "Reviews from real customers" },
 ];
 

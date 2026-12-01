@@ -1,30 +1,65 @@
 import { ChevronDown } from "lucide-react";
 
 // Keep these answers in step with how the product actually works.
-const FAQS = [
+type FaqItem = {
+  q: string;
+  /** One entry per paragraph. */
+  a: string[];
+  /** Optional numbered list shown after the paragraphs. */
+  steps?: string[];
+};
+
+const FAQS: FaqItem[] = [
   {
-    q: "Who can use Bhutanese Marketplace?",
-    a: "Anyone can browse services. To contact a provider you need a free account. Bhutanese Marketplace is built for the Bhutanese community in Australia, but everyone is welcome to use the services listed.",
+    q: "What is Bhutanese Marketplace for?",
+    a: [
+      "Bhutanese Marketplace helps members of the Bhutanese community find and offer services. It aims to reduce online scams and build trust by letting members share their experiences through ratings and reviews.",
+    ],
   },
   {
-    q: "Does it cost anything?",
-    a: "No. Joining is free and there are no listing fees. You agree prices and payment directly with the provider.",
+    q: "Do I need an account to browse the listed services?",
+    a: [
+      "No. Anyone can browse service listings. You’ll need an account to contact a lister or leave a rating and review after using a service.",
+    ],
   },
   {
-    q: "What is a Voucher?",
-    a: "A Voucher is a community member who knows a provider and vouches for them, confirming their business is genuine and scam-free. Vouching is done through a free account (choose “Sign up to Vouch”), and a Voucher can withdraw their vouch if they learn the provider is scamming.",
+    q: "What information do I need to create an account?",
+    a: ["Use your personal email address to sign up and verify your account."],
   },
   {
-    q: "Why do providers need two vouches?",
-    a: "Vouches are how the community shows it knows and trusts someone. A provider needs two members to vouch for them before they can post, and you can see who vouched on each listing.",
+    q: "What are the steps involved in listing a service?",
+    a: [],
+    steps: [
+      "When you create an account, provide two vouchers. A voucher is someone who knows you personally and is familiar with your business or the service you offer.",
+      "Both vouchers must confirm that your business or service is genuine.",
+      "Once both vouchers have verified your business or service, you can become a lister and create your service listing.",
+    ],
   },
   {
-    q: "How do I contact a provider?",
-    a: "Open a listing, sign in and tap “Message on WhatsApp” to chat with the provider directly.",
+    q: "Why are vouchers important on Bhutanese Marketplace?",
+    a: [
+      "Vouchers help build trust and reduce scams. Choose people who know you personally, are familiar with your business or service, and are willing to confirm that it is genuine.",
+      "A voucher can withdraw their support if they believe your business or service is misleading or fraudulent. You need at least two active vouchers to use your lister account. If a withdrawal leaves you with fewer than two, you’ll need a replacement voucher before you can use your lister account again.",
+    ],
+  },
+  {
+    q: "Does it cost anything to use Bhutanese Marketplace?",
+    a: [
+      "No. Joining Bhutanese Marketplace is free, and there are no listing fees. If you choose to use a service, you agree on the price and payment arrangements directly with the lister.",
+    ],
+  },
+  {
+    q: "How do I contact a lister?",
+    a: [
+      "Open the service listing you’re interested in and click Message on WhatsApp. If you’re new to Bhutanese Marketplace, you’ll be prompted to create an account. If you already have an account, sign in to message the lister directly on WhatsApp.",
+      "You can also sign in and browse services using your User Account.",
+    ],
   },
   {
     q: "What if something goes wrong?",
-    a: "Sign in, open the listing and choose “Report scam or suspicious activity”. Our admins review every report.",
+    a: [
+      "If you suspect a scam or notice suspicious activity, sign in, open the listing, and select “Report scam or suspicious activity”. Our admins review every report.",
+    ],
   },
 ];
 
@@ -45,7 +80,18 @@ export function Faq() {
                   aria-hidden="true"
                 />
               </summary>
-              <p className="px-4 pb-4 text-sm leading-relaxed text-muted sm:px-6 sm:pb-6 sm:text-base">{f.a}</p>
+              <div className="flex flex-col gap-3 px-4 pb-4 text-sm leading-relaxed text-muted sm:px-6 sm:pb-6 sm:text-base">
+                {f.a.map((para) => (
+                  <p key={para}>{para}</p>
+                ))}
+                {f.steps && (
+                  <ol className="list-decimal space-y-2 pl-5">
+                    {f.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                )}
+              </div>
             </details>
           ))}
         </div>

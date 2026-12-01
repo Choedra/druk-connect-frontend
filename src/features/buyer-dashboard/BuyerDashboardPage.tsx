@@ -101,9 +101,9 @@ export default function BuyerDashboardPage() {
           description="Services you've availed"
         />
         <StatCard
-          label="Providers"
+          label="Listers"
           value={statValue(dashboard?.uniqueProvidersUsed)}
-          description="Unique providers used"
+          description="Unique listers used"
         />
         <StatCard
           label="Reviews"

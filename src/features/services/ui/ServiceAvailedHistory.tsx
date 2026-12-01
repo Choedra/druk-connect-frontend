@@ -45,7 +45,7 @@ export function ServiceAvailedHistory() {
         title="Service Availed History"
         description={
           buyer
-            ? "Services providers have marked as availed by you."
+            ? "Services listers have marked as availed by you."
             : "Services you have marked as availed by Buyers."
         }
         actions={

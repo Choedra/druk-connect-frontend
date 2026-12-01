@@ -60,7 +60,7 @@ export function SearchForm({
           name="q"
           type="search"
           defaultValue={defaultQuery}
-          placeholder={singleRow || compactOnPhone ? "Search services" : "Search services or providers"}
+          placeholder={singleRow || compactOnPhone ? "Search services" : "Search services or listers"}
           className="w-full bg-transparent text-base text-ink placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
       </label>

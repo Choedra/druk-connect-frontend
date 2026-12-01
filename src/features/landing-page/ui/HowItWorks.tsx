@@ -20,10 +20,10 @@ const FLOWS: Record<Mode, { label: string; steps: Step[]; cta: { label: string; 
   find: {
     label: "I need a service",
     steps: [
-      { icon: Search, title: "Search your state", text: "Filter by category and state to find providers near you." },
+      { icon: Search, title: "Search your state", text: "Filter by category and state to find listers near you." },
       {
         icon: MessageCircle,
-        title: "Contact the provider",
+        title: "Contact the lister",
         text: "Sign in and message them on WhatsApp, straight from the listing.",
       },
       { icon: Star, title: "Leave a review", text: "Once you've used the service, rate it to help the next person." },
@@ -33,7 +33,7 @@ const FLOWS: Record<Mode, { label: string; steps: Step[]; cta: { label: string; 
   offer: {
     label: "I offer a service",
     steps: [
-      { icon: UserPlus, title: "Create your account", text: "Sign up as a provider and verify your email." },
+      { icon: UserPlus, title: "Create your account", text: "Sign up as a lister and verify your email." },
       {
         icon: BadgeCheck,
         title: "Get two vouches",

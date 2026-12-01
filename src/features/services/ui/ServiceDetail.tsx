@@ -170,7 +170,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
 
               <p className="mt-4 max-w-xl text-sm leading-6 text-muted">
                 Availability can vary depending on the size of your order and
-                your requirements. Contact the provider to confirm the details
+                your requirements. Contact the lister to confirm the details
                 before booking.
               </p>
             </section>
@@ -222,7 +222,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
 
                   <p className="mt-1.5 text-sm leading-6 text-muted">
                     Confirm the service details, price, dietary requirements,
-                    availability, and booking details directly with the provider
+                    availability, and booking details directly with the lister
                     before making payment.
                   </p>
                 </div>
@@ -462,7 +462,7 @@ function PriceBlock({ listing }: { listing: ListingDetails }) {
 
       {listing.pricingType === "PAID" && (
         <p className="mt-1 max-w-52 text-xs leading-5 text-muted sm:ml-auto">
-          Contact the provider to confirm the final price and booking details.
+          Contact the lister to confirm the final price and booking details.
         </p>
       )}
     </div>
@@ -490,7 +490,7 @@ function ProviderCard({
 
           <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-pine">
             <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-            Verified provider
+            Verified lister
           </p>
         </div>
       </div>
@@ -685,7 +685,7 @@ function SectionHeading({
 
 function getPriceLabel(listing: ListingDetails) {
   if (listing.pricingType === "FREE") return "Free";
-  if (listing.rateAmount === null) return "Contact provider";
+  if (listing.rateAmount === null) return "Contact lister";
   try {
     return new Intl.NumberFormat("en-AU", {
       style: "currency",

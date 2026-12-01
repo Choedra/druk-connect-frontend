@@ -19,7 +19,7 @@ export function ServiceRow({
   const location = [listing.suburb, listing.state].filter(Boolean).join(", ");
   const price =
     listing.pricingType === "PAID" && listing.rateAmount == null
-      ? "Contact provider"
+      ? "Contact lister"
       : formatListingPrice(listing);
 
   return (

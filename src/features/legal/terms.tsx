@@ -287,7 +287,7 @@ const USER_TERMS: TermsDoc = {
         <p>
           Bhutanese Marketplace helps you browse services listed by Bhutanese
           people in Australia. It aims to bring together genuine service
-          providers and genuine users who need their services. Our main
+          listers and genuine users who need their services. Our main
           objective is a scam-free marketplace, which is why every Lister must
           be vouched for.
         </p>

@@ -91,7 +91,7 @@ function resolveImageUrl(imageUrl: string) {
 
 function getPriceLabel(listing: ListingSearchResult) {
   if (listing.pricingType === "FREE") return "Free";
-  if (listing.rateAmount === null) return "Contact provider";
+  if (listing.rateAmount === null) return "Contact lister";
   try {
     return new Intl.NumberFormat("en-AU", {
       style: "currency",

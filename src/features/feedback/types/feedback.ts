@@ -12,7 +12,7 @@ export interface SubmitMicroFeedbackResponse {
 
 export type FeedbackType = "BUG" | "SUGGESTION" | "OTHER";
 
-export type FeedbackPerspective = "LISTER" | "BUYER" | "PROVIDER";
+export type FeedbackPerspective = "LISTER" | "BUYER";
 
 export type SubmitFeedbackRequest = {
   type: FeedbackType;

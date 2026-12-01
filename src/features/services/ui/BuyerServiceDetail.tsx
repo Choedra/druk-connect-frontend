@@ -522,7 +522,7 @@ function AvailabilitySection({ listing }: { listing: ListingDetails }) {
 
       <p className="mb-4 max-w-xl text-sm leading-6 text-muted">
         Availability can vary depending on the size of your order and your
-        requirements. Contact the provider to confirm the details before
+        requirements. Contact the lister to confirm the details before
         booking.
       </p>
 
@@ -732,7 +732,7 @@ function ProviderCard({
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-jade-tint">
               <Check className="h-2.5 w-2.5" />
             </span>
-            Verified provider
+            Verified lister
           </div>
         </div>
       </div>
@@ -1005,7 +1005,7 @@ function BookingNotice() {
 
           <p className="mt-2 text-xs leading-5 text-muted">
             Confirm the service details, price, dietary requirements,
-            availability, and booking details directly with the provider before
+            availability, and booking details directly with the lister before
             making payment.
           </p>
         </div>
@@ -1132,7 +1132,7 @@ function PriceBlock({ listing }: { listing: ListingDetails }) {
 
       {listing.pricingType === "PAID" && (
         <p className="mt-1 hidden max-w-52 text-xs lg:block leading-5 text-muted sm:ml-auto">
-          Contact the provider to confirm the final price and booking details.
+          Contact the lister to confirm the final price and booking details.
         </p>
       )}
     </div>
@@ -1145,7 +1145,7 @@ function PriceBlock({ listing }: { listing: ListingDetails }) {
 
 function getPriceLabel(listing: ListingDetails) {
   if (listing.pricingType === "PAID" && listing.rateAmount == null) {
-    return "Contact provider";
+    return "Contact lister";
   }
 
   return formatListingPrice(listing);

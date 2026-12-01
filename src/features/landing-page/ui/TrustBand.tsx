@@ -3,8 +3,8 @@ import { BadgeCheck, ShieldAlert, Star } from "lucide-react";
 const POINTS = [
   {
     icon: BadgeCheck,
-    title: "Vouched-for providers",
-    text: "Every provider needs two vouches from members who know them before they can post.",
+    title: "Vouched-for listers",
+    text: "Every lister needs two vouches from members who know them before they can post.",
   },
   {
     icon: Star,

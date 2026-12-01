@@ -171,7 +171,7 @@ function SearchBox({ action, className = "" }: { action: string; className?: str
         <input
           type="search"
           name="q"
-          placeholder="Search services or providers"
+          placeholder="Search services or listers"
           className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
         />
       </label>
