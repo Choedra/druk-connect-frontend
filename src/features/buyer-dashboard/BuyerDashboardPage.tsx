@@ -1,24 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronRight,
-  Search,
-  Star,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, Star, Users } from "lucide-react";
 
 import { useBuyerDashboard } from "@/src/features/buyer-dashboard/hooks/useBuyerDashboard";
 import { useListings } from "@/src/features/listing/hooks/useListings";
 import {
-  ListingCard,
-  ListingCardSkeleton,
-} from "@/src/features/landing-page/ui/ListingCard";
+  ListingTile,
+  ListingTileSkeleton,
+} from "@/src/features/landing-page/modern/ListingTile";
+import { SearchBar } from "@/src/features/landing-page/modern/SearchBar";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
-import { PageHeader, SectionHeader, buttonPrimary } from "@/src/shared/dashboard/PageHeader";
+import { PageHeader, SectionHeader } from "@/src/shared/dashboard/PageHeader";
 import { StatCard } from "@/src/features/lister-dashboard/ui/StatCard";
-import { ServiceRow } from "@/src/features/services/ui/ServiceRow";
 
 export default function BuyerDashboardPage() {
   const { data: dashboard, isPending, isError } = useBuyerDashboard();
@@ -26,7 +20,7 @@ export default function BuyerDashboardPage() {
     data: listingsData,
     isPending: isListingsPending,
     isError: isListingsError,
-  } = useListings(1, 3);
+  } = useListings(1, 4);
   const firstName = useAuthStore((state) => state.user?.firstName);
 
   const recommendedServices = listingsData?.listings ?? [];
@@ -57,17 +51,26 @@ export default function BuyerDashboardPage() {
     : [];
 
   return (
-    <div className="space-y-6 sm:space-y-10">
-      <PageHeader
-        title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
-        description="Find trusted services from the Bhutanese community and keep track of your activity."
-        actions={
-          <Link href="/buyer-dashboard/services" className={buttonPrimary}>
-            <Search className="h-4 w-4" aria-hidden="true" />
-            Browse services
-          </Link>
-        }
-      />
+    <div className="space-y-7 sm:space-y-10">
+      <div>
+        <PageHeader
+          title={
+            <>
+              Welcome back
+              {firstName && (
+                <>
+                  ,{" "}
+                  <span className="bg-linear-to-r from-accent-dark via-ember to-flame bg-clip-text text-transparent">
+                    {firstName}
+                  </span>
+                </>
+              )}
+            </>
+          }
+          description="Find trusted services from the Bhutanese community and keep track of your activity."
+        />
+        <SearchBar action="/buyer-dashboard/services" className="-mt-1 max-w-3xl" />
+      </div>
 
       {/* Things to act on */}
       {attention.length > 0 && (
@@ -76,16 +79,16 @@ export default function BuyerDashboardPage() {
             <Link
               key={href}
               href={href}
-              className="group flex items-center gap-4 rounded-2xl border border-sky/25 bg-sky-soft/60 px-5 py-4 transition-colors hover:border-sky/50 hover:bg-sky-soft"
+              className="group flex items-center gap-4 rounded-3xl border border-accent-line bg-white px-5 py-4 shadow-[0_18px_40px_-28px_rgba(255,122,26,0.6)] transition-colors hover:border-accent"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-sky">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-saffron to-flame text-ink">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-[15px] text-ink">
-                <span className="font-bold">{count}</span> {label}
+                <span className="font-extrabold">{count}</span> {label}
               </span>
               <ChevronRight
-                className="ml-auto h-5 w-5 text-sky transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                className="ml-auto h-5 w-5 text-accent transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
                 aria-hidden="true"
               />
             </Link>
@@ -126,7 +129,7 @@ export default function BuyerDashboardPage() {
           actions={
             <Link
               href="/buyer-dashboard/services"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky hover:underline hover:underline-offset-4"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-accent-dark hover:underline hover:underline-offset-4"
             >
               View all
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -135,41 +138,29 @@ export default function BuyerDashboardPage() {
         />
 
         {isListingsPending ? (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3" aria-busy="true">
-            {Array.from({ length: 3 }).map((_, i) => (
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 4 }).map((_, i) => (
               <li key={i}>
-                <div className="h-24 animate-pulse rounded-2xl border border-line bg-white sm:hidden" />
-                <div className="hidden h-full sm:block">
-                  <ListingCardSkeleton />
-                </div>
+                <ListingTileSkeleton />
               </li>
             ))}
           </ul>
         ) : isListingsError ? (
-          <p className="rounded-2xl border border-line bg-white px-5 py-8 text-center text-sm text-danger">
+          <p className="rounded-3xl border border-line bg-white px-5 py-8 text-center text-sm text-danger">
             Unable to load services. Please try again later.
           </p>
         ) : recommendedServices.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-white px-5 py-10 text-center text-sm text-muted">
+          <p className="rounded-3xl border border-dashed border-line bg-white px-5 py-10 text-center text-sm text-muted">
             No services are available right now.
           </p>
         ) : (
-          <>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white sm:hidden">
-              {recommendedServices.map((service) => (
-                <li key={service.id}>
-                  <ServiceRow listing={service} />
-                </li>
-              ))}
-            </ul>
-            <ul className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-              {recommendedServices.map((service) => (
-                <li key={service.id}>
-                  <ListingCard listing={service} hrefBase="/buyer-dashboard/services" />
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {recommendedServices.map((service) => (
+              <li key={service.id}>
+                <ListingTile listing={service} hrefBase="/buyer-dashboard/services" />
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>

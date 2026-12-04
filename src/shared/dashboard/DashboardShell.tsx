@@ -50,11 +50,21 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const config = CONFIGS[role];
+  // The buyer dashboard uses the warm landing palette; lister and admin stay blue for now.
+  const warm = role === "buyer";
   return (
-    <div className="theme-marketplace theme-dashboard min-h-screen bg-background text-ink">
-      <Sidebar config={config} extra={sidebarExtra} />
-      <div className="min-h-screen lg:pl-64">
-        <TopBar config={config} />
+    <div
+      className={`theme-marketplace theme-dashboard ${warm ? "theme-buyer" : ""} min-h-screen bg-background text-ink`}
+    >
+      <Sidebar config={config} extra={sidebarExtra} warm={warm} />
+      <div className="relative isolate min-h-screen lg:pl-64">
+        {warm && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_80%_at_0%_0%,#ffd9b0,transparent_70%),radial-gradient(50%_70%_at_100%_10%,#ffc8d2,transparent_70%)] opacity-70"
+          />
+        )}
+        <TopBar config={config} warm={warm} />
         <main
           id="main"
           className="px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 sm:pt-8 lg:px-10 lg:py-10"
@@ -87,7 +97,15 @@ function isActive(pathname: string, href: string, home: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Sidebar({ config, extra }: { config: DashboardConfig; extra?: React.ReactNode }) {
+function Sidebar({
+  config,
+  extra,
+  warm,
+}: {
+  config: DashboardConfig;
+  extra?: React.ReactNode;
+  warm: boolean;
+}) {
   const pathname = usePathname();
   const { name, imageUrl, logout } = useSession();
 
@@ -95,7 +113,7 @@ function Sidebar({ config, extra }: { config: DashboardConfig; extra?: React.Rea
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-white lg:flex lg:flex-col">
       <div className="flex h-16 items-center px-6">
         <Link href={config.home} aria-label="Bhutanese Marketplace dashboard">
-          <Wordmark className="text-[1.05rem]" />
+          <Wordmark tone={warm ? "warm" : "light"} className="text-[1.05rem]" />
         </Link>
       </div>
 
@@ -179,17 +197,23 @@ function SearchBox({ action, className = "" }: { action: string; className?: str
   );
 }
 
-function TopBar({ config }: { config: DashboardConfig }) {
+function TopBar({ config, warm }: { config: DashboardConfig; warm: boolean }) {
   const { name, imageUrl } = useSession();
+  // The buyer home and Browse pages have their own large search bar, so skip this one there.
+  const pathname = usePathname();
+  const showSearch =
+    config.searchAction && !(warm && (pathname === config.home || pathname === config.searchAction));
 
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-line bg-white/90 backdrop-blur-md lg:h-16">
+    <header
+      className={`sticky top-0 z-30 h-14 border-b border-line backdrop-blur-md lg:h-16 ${warm ? "bg-cream/80" : "bg-white/90"}`}
+    >
       <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-10">
         <Link href={config.home} aria-label="Bhutanese Marketplace dashboard" className="lg:hidden">
-          <Wordmark className="text-base sm:text-[1.05rem]" />
+          <Wordmark tone={warm ? "warm" : "light"} className="text-base sm:text-[1.05rem]" />
         </Link>
 
-        {config.searchAction ? (
+        {showSearch && config.searchAction ? (
           <SearchBox action={config.searchAction} className="hidden w-80 lg:block" />
         ) : (
           <span className="hidden lg:block" />

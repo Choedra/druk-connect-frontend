@@ -196,6 +196,32 @@
   border-radius: 1rem;
 }
 
+/*
+ * Buyer dashboard, warm palette: used with .theme-marketplace and
+ * .theme-dashboard. Remaps the blue tokens the buyer pages use (sky, brand,
+ * canvas) to the landing page oranges and cream, so every buyer page
+ * follows without editing components shared with the lister and admin
+ * dashboards. Must come after .theme-marketplace.
+ */
+.theme-buyer {
+  --color-sky: var(--color-accent);
+  --color-sky-dark: var(--color-accent-dark);
+  --color-sky-soft: var(--color-accent-tint);
+  --color-brand: var(--color-accent);
+  --color-brand-dark: var(--color-accent-dark);
+  --color-brand-tint: var(--color-accent-tint);
+  --color-brand-line: var(--color-accent-line);
+  --color-canvas: var(--color-cream);
+  --color-background: var(--color-cream);
+}
+/* Solid primary buttons become the landing page's orange gradient. */
+.theme-buyer :is(a, button):is(.bg-sky, .bg-brand).text-white {
+  background-image: linear-gradient(to right, var(--color-saffron), var(--color-ember));
+  color: var(--color-ink);
+  font-weight: 800;
+  box-shadow: 0 12px 28px -14px rgba(255, 122, 26, 0.85);
+}
+
 details > summary::-webkit-details-marker {
   display: none;
 }

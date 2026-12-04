@@ -13,18 +13,28 @@ import { LISTING_CATEGORIES, LISTING_STATES, stateName } from "@/src/features/li
 import { useSearchListings } from "@/src/features/listing/hooks/useSearchListings";
 import { buildHref, headingFor, readFilters, type Filters } from "./ServicesPage";
 
-const BASE = "/services";
 const PAGE_SIZE = 12;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type HrefFor = (changes: Parameters<typeof buildHref>[2]) => string;
 
-/** Public /services page in the landing page style. The buyer dashboard keeps ServicesPage. */
-export default function PublicServicesPage() {
+/**
+ * Browse services in the landing page style. Used by the public /services
+ * page and, with variant "dashboard", by Browse Services in the buyer
+ * dashboard (inside the dashboard frame, links kept under basePath).
+ */
+export default function PublicServicesPage({
+  basePath = "/services",
+  variant = "public",
+}: {
+  basePath?: string;
+  variant?: "public" | "dashboard";
+}) {
   const filters = readFilters(useSearchParams());
   const reduce = useReducedMotion();
+  const inDashboard = variant === "dashboard";
   const hasFilters = Boolean(filters.q || filters.state || filters.category);
-  const hrefFor: HrefFor = (changes) => buildHref(BASE, filters, changes);
+  const hrefFor: HrefFor = (changes) => buildHref(basePath, filters, changes);
   const place = filters.state ? stateName(filters.state) : "";
 
   const { data, isLoading, isError, isFetching, refetch } = useSearchListings({
@@ -37,14 +47,19 @@ export default function PublicServicesPage() {
   const listings = data?.listings ?? [];
   const total = data?.totalElements ?? 0;
 
+  // The dashboard frame already has its own <main>, padding and glow.
+  const Root = inDashboard ? "div" : "main";
+
   return (
-    <main id="main" className="min-h-[70vh]">
-      <section className="relative isolate overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_0%_0%,#ffd9b0,transparent_70%),radial-gradient(50%_70%_at_100%_10%,#ffc8d2,transparent_70%)]"
-        />
-        <div className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-8 sm:pb-10 sm:pt-12">
+    <Root {...(inDashboard ? {} : { id: "main" })} className="min-h-[70vh]">
+      <section className={inDashboard ? "" : "relative isolate overflow-hidden"}>
+        {!inDashboard && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_0%_0%,#ffd9b0,transparent_70%),radial-gradient(50%_70%_at_100%_10%,#ffc8d2,transparent_70%)]"
+          />
+        )}
+        <div className={inDashboard ? "pb-6 sm:pb-8" : "mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-8 sm:pb-10 sm:pt-12"}>
           <motion.div initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
             <p className="text-sm font-bold text-accent-dark">Browse services</p>
             <h1 className="mt-1 text-[1.9rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-balance sm:text-[2.6rem]">{headingFor(filters)}</h1>
@@ -53,6 +68,7 @@ export default function PublicServicesPage() {
           {/* key resets the uncontrolled inputs when the URL changes */}
           <SearchBar
             key={`${filters.q}-${filters.state}-${filters.category}`}
+            action={basePath}
             defaultQuery={filters.q}
             defaultState={filters.state}
             category={filters.category}
@@ -61,9 +77,9 @@ export default function PublicServicesPage() {
         </div>
       </section>
 
-      <FilterRow filters={filters} hrefFor={hrefFor} />
+      <FilterRow filters={filters} hrefFor={hrefFor} inDashboard={inDashboard} />
 
-      <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+      <div className={inDashboard ? "pt-6 sm:pt-8" : "mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8 sm:pt-8"}>
         <div className="flex min-h-6 items-center justify-between gap-4">
           <p className="text-sm text-muted sm:text-base" aria-live="polite">
             {!isLoading && !isError && (
@@ -74,7 +90,7 @@ export default function PublicServicesPage() {
             )}
           </p>
           {hasFilters && (
-            <Link href={BASE} scroll={false} className="text-sm font-bold text-accent-dark hover:underline hover:underline-offset-4">
+            <Link href={basePath} scroll={false} className="text-sm font-bold text-accent-dark hover:underline hover:underline-offset-4">
               Clear filters
             </Link>
           )}
@@ -91,7 +107,7 @@ export default function PublicServicesPage() {
             ))}
           </ul>
         ) : listings.length === 0 ? (
-          <EmptyState filters={filters} hrefFor={hrefFor} />
+          <EmptyState filters={filters} hrefFor={hrefFor} basePath={basePath} inDashboard={inDashboard} />
         ) : (
           <>
             <ul
@@ -105,7 +121,7 @@ export default function PublicServicesPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.04, ease }}
                 >
-                  <ListingTile listing={l} />
+                  <ListingTile listing={l} hrefBase={basePath} />
                 </motion.li>
               ))}
             </ul>
@@ -126,18 +142,21 @@ export default function PublicServicesPage() {
               </nav>
             )}
 
-            <div className="mt-10">
-              <ListServiceStrip place={place} />
-            </div>
+            {/* Buyers can't list services, so the dashboard skips this prompt. */}
+            {!inDashboard && (
+              <div className="mt-10">
+                <ListServiceStrip place={place} />
+              </div>
+            )}
           </>
         )}
       </div>
-    </main>
+    </Root>
   );
 }
 
 /** Sticky row: category pills (scroll sideways on phones) and a state picker. */
-function FilterRow({ filters, hrefFor }: { filters: Filters; hrefFor: HrefFor }) {
+function FilterRow({ filters, hrefFor, inDashboard }: { filters: Filters; hrefFor: HrefFor; inDashboard: boolean }) {
   const router = useRouter();
   const listRef = useRef<HTMLUListElement>(null);
   // Fade the right edge only while more chips are hidden past it.
@@ -155,8 +174,15 @@ function FilterRow({ filters, hrefFor }: { filters: Filters; hrefFor: HrefFor })
   const chips = [{ value: "", label: "All" }, ...LISTING_CATEGORIES.map((c) => ({ value: c, label: c }))];
 
   return (
-    <div className="sticky top-16 z-30 border-y border-line/70 bg-cream/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 py-3 pl-4 sm:gap-4 sm:px-8">
+    <div
+      className={`sticky z-20 border-y border-line/70 bg-cream/85 backdrop-blur-xl ${
+        // In the dashboard: sit under its top bar and reach the edges of the padded content.
+        inDashboard ? "top-14 -mx-4 sm:-mx-8 lg:top-16 lg:-mx-10" : "top-16"
+      }`}
+    >
+      <div
+        className={`mx-auto flex items-center gap-2 py-3 pl-4 sm:gap-4 sm:px-8 ${inDashboard ? "max-w-none lg:px-10" : "max-w-7xl"}`}
+      >
         <label
           className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-bold transition-colors lg:order-last ${
             filters.state ? "border-accent-line bg-accent-tint text-accent-dark" : "border-line bg-white text-ink hover:border-ink/25"
@@ -249,7 +275,17 @@ function ErrorState({ onRetry, retrying }: { onRetry: () => void; retrying: bool
   );
 }
 
-function EmptyState({ filters, hrefFor }: { filters: Filters; hrefFor: HrefFor }) {
+function EmptyState({
+  filters,
+  hrefFor,
+  basePath,
+  inDashboard,
+}: {
+  filters: Filters;
+  hrefFor: HrefFor;
+  basePath: string;
+  inDashboard: boolean;
+}) {
   const where = filters.state ? ` in ${stateName(filters.state)}` : "";
   const title = filters.q ? `No results for “${filters.q}”${where}` : `No services${where} yet`;
   const detail = filters.category
@@ -269,12 +305,14 @@ function EmptyState({ filters, hrefFor }: { filters: Filters; hrefFor: HrefFor }
             Search all states
           </Link>
         )}
-        <Link href={BASE} className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-bold hover:border-accent">
+        <Link href={basePath} className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-bold hover:border-accent">
           Clear filters
         </Link>
-        <Link href="/auth/signup?role=LISTER" className="rounded-full bg-linear-to-r from-saffron to-ember px-5 py-2.5 text-sm font-bold text-ink">
-          List a service
-        </Link>
+        {!inDashboard && (
+          <Link href="/auth/signup?role=LISTER" className="rounded-full bg-linear-to-r from-saffron to-ember px-5 py-2.5 text-sm font-bold text-ink">
+            List a service
+          </Link>
+        )}
       </div>
     </div>
   );

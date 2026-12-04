@@ -5,8 +5,17 @@ import { getCategoryMeta } from "@/src/features/listing/constants/categories";
 import type { ListingSearchResult } from "@/src/features/listing/types/listing";
 import { getPriceLabel, resolveImageUrl } from "../ui/ListingCard";
 
-/** Listing card used on the landing page. */
-export function ListingTile({ listing, compact = false }: { listing: ListingSearchResult; compact?: boolean }) {
+/** Listing card used on the landing page, /services and the buyer dashboard. */
+export function ListingTile({
+  listing,
+  compact = false,
+  hrefBase = "/services",
+}: {
+  listing: ListingSearchResult;
+  compact?: boolean;
+  /** Where the detail page lives, e.g. "/buyer-dashboard/services". */
+  hrefBase?: string;
+}) {
   const meta = getCategoryMeta(listing.listingCategory);
   const Icon = meta.icon;
   const image = [...(listing.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)[0];
@@ -16,7 +25,7 @@ export function ListingTile({ listing, compact = false }: { listing: ListingSear
 
   return (
     <Link
-      href={`/services/${listing.id}`}
+      href={`${hrefBase}/${listing.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_-24px_rgba(20,22,42,0.35)] active:scale-[0.98] motion-reduce:transition-none"
     >
       <div className={`relative ${compact ? "aspect-video" : "aspect-4/3"} overflow-hidden ${imageUrl ? "bg-mist" : meta.tile}`}>

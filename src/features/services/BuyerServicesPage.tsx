@@ -1,11 +1,11 @@
 "use client";
 
-import ServicesPage from "./ServicesPage";
+import PublicServicesPage from "./PublicServicesPage";
 
 /**
- * Browse Services inside the buyer dashboard. Same search, filters and cards
+ * Browse Services inside the buyer dashboard. Same search, filters and tiles
  * as the public /services page, with links kept inside the dashboard.
  */
 export default function BuyerServicesPage() {
-  return <ServicesPage basePath="/buyer-dashboard/services" variant="dashboard" />;
+  return <PublicServicesPage basePath="/buyer-dashboard/services" variant="dashboard" />;
 }
