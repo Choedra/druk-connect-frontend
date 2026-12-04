@@ -15,13 +15,13 @@ type VouchRequestCardProps = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  PENDING: "bg-amber-50 text-amber-700",
-  ACCEPTED: "bg-pine-soft text-pine",
-  DECLINED: "bg-danger-tint text-danger",
+  PENDING: "border-accent-line bg-accent-tint text-accent-dark",
+  ACCEPTED: "border-pine/15 bg-pine-soft text-pine",
+  DECLINED: "border-danger/15 bg-danger-tint text-danger",
 };
 
 const actionClass =
-  "inline-flex h-11 flex-1 items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:flex-none";
+  "inline-flex h-11 flex-1 items-center justify-center rounded-full px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:flex-none";
 
 /** One incoming request: who, when, their message, and Accept/Decline while pending. */
 export default function VouchRequestCard({ request, responding, onRespond }: VouchRequestCardProps) {
@@ -33,11 +33,11 @@ export default function VouchRequestCard({ request, responding, onRespond }: Vou
   const requested = new Date(request.requestedAt);
 
   return (
-    <article className="p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <ProfileAvatar name={name} className="h-10 w-10 text-sm" />
+    <article className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+      <div className="flex items-start gap-3.5">
+        <ProfileAvatar name={name} className="h-12 w-12 text-sm" />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold text-ink">{name}</h3>
+          <h3 className="truncate text-base font-bold text-ink">{name}</h3>
           <p className="mt-0.5 text-xs text-muted">
             {Number.isNaN(requested.getTime())
               ? "Unknown date"
@@ -48,23 +48,23 @@ export default function VouchRequestCard({ request, responding, onRespond }: Vou
           )}
         </div>
         <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-background text-muted"}`}
+          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${STATUS_STYLES[status] ?? "border-line bg-cream text-muted"}`}
         >
           {label}
         </span>
       </div>
 
       {request.message?.trim() && (
-        <p className="mt-3 break-words text-sm leading-6 text-ink">“{request.message.trim()}”</p>
+        <p className="mt-4 break-words rounded-2xl bg-cream px-4 py-3 text-sm leading-6 text-ink">“{request.message.trim()}”</p>
       )}
 
       {status === "PENDING" && (
-        <div className="mt-3 flex gap-2 sm:justify-end">
+        <div className="mt-4 flex gap-2 sm:justify-end">
           <button
             type="button"
             disabled={isResponding}
             onClick={() => onRespond(request.requestId, false)}
-            className={`${actionClass} border border-line bg-white text-ink hover:border-ink/25`}
+            className={`${actionClass} border border-line bg-white text-ink hover:border-accent`}
           >
             {isResponding && responding.action === "decline" ? "Declining…" : "Decline"}
           </button>
@@ -72,7 +72,7 @@ export default function VouchRequestCard({ request, responding, onRespond }: Vou
             type="button"
             disabled={isResponding}
             onClick={() => onRespond(request.requestId, true)}
-            className={`${actionClass} bg-sky text-white hover:bg-sky-dark`}
+            className={`${actionClass} bg-linear-to-r from-saffron to-ember text-ink shadow-[0_10px_24px_-12px_rgba(255,122,26,0.85)] hover:scale-[1.02] active:scale-[0.97] motion-reduce:transition-none`}
           >
             {isResponding && responding.action === "accept" ? "Accepting…" : "Accept"}
           </button>

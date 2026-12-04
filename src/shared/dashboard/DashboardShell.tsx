@@ -73,7 +73,7 @@ export function DashboardShell({
           {sidebarExtra && <div className="mb-4 empty:hidden lg:hidden">{sidebarExtra}</div>}
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
-        <BottomNav config={config} />
+        <BottomNav config={config} warm={warm} />
       </div>
     </div>
   );
@@ -109,11 +109,13 @@ function Sidebar({
   const pathname = usePathname();
   const { name, imageUrl, logout } = useSession();
 
+  if (warm) return <WarmSidebar config={config} extra={extra} pathname={pathname} name={name} imageUrl={imageUrl} logout={logout} />;
+
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-white lg:flex lg:flex-col">
       <div className="flex h-16 items-center px-6">
         <Link href={config.home} aria-label="Bhutanese Marketplace dashboard">
-          <Wordmark tone={warm ? "warm" : "light"} className="text-[1.05rem]" />
+          <Wordmark tone="light" className="text-[1.05rem]" />
         </Link>
       </div>
 
@@ -156,15 +158,108 @@ function Sidebar({
   );
 }
 
+/** Buyer sidebar in the warm landing style: labelled groups, icon tiles, orange active state. */
+function WarmSidebar({
+  config,
+  extra,
+  pathname,
+  name,
+  imageUrl,
+  logout,
+}: {
+  config: DashboardConfig;
+  extra?: React.ReactNode;
+  pathname: string;
+  name: string;
+  imageUrl?: string | null;
+  logout: () => void;
+}) {
+  return (
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-white lg:flex lg:flex-col">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(80%_100%_at_0%_0%,#ffe6cc,transparent_70%)] opacity-70"
+      />
+
+      <div className="relative flex h-16 items-center px-6">
+        <Link href={config.home} aria-label="Bhutanese Marketplace dashboard">
+          <Wordmark tone="warm" className="text-[1.05rem]" />
+        </Link>
+      </div>
+
+      <div className="relative flex flex-1 flex-col overflow-y-auto px-3 pb-4 pt-5">
+        <p className="mb-2 px-3 text-xs font-bold text-faint">Menu</p>
+        <nav aria-label="Dashboard" className="space-y-0.5">
+          {config.primary.map((item) => (
+            <NavLink key={item.href} item={item} warm active={isActive(pathname, item.href, config.home)} />
+          ))}
+        </nav>
+
+        {extra && <div className="mt-3">{extra}</div>}
+
+        <p className="mb-2 mt-6 px-3 text-xs font-bold text-faint">Account</p>
+        <nav aria-label="Account" className="space-y-0.5">
+          {config.secondary.map((item) => (
+            <NavLink key={item.href} item={item} warm active={isActive(pathname, item.href, config.home)} />
+          ))}
+        </nav>
+
+        <div className="mt-auto flex items-center gap-3 rounded-2xl border border-line bg-cream/70 p-2.5 pl-3">
+          <ProfileAvatar name={name} imageUrl={imageUrl} className="h-10 w-10 text-sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-ink">{name}</p>
+            <p className="text-xs text-muted">{config.roleLabel}</p>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            aria-label="Log out"
+            title="Log out"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-danger-tint hover:text-danger"
+          >
+            <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 function NavLink({
   item: { label, href, icon: Icon },
   active,
   onNavigate,
+  warm = false,
 }: {
   item: DashboardNavItem;
   active: boolean;
   onNavigate?: () => void;
+  warm?: boolean;
 }) {
+  if (warm) {
+    return (
+      <Link
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={`group flex items-center gap-3 rounded-2xl px-2 py-1.5 text-sm font-semibold transition-colors ${
+          active ? "bg-accent-tint text-accent-dark" : "text-muted hover:bg-cream hover:text-ink"
+        }`}
+      >
+        <span
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-colors ${
+            active
+              ? "bg-linear-to-br from-saffron to-flame text-ink shadow-[0_6px_14px_-6px_rgba(255,122,26,0.8)]"
+              : "bg-cream text-muted group-hover:bg-white group-hover:text-accent"
+          }`}
+        >
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="truncate">{label}</span>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href={href}
@@ -232,7 +327,7 @@ function TopBar({ config, warm }: { config: DashboardConfig; warm: boolean }) {
 }
 
 /** Bottom tab bar for phones and tablets: the main pages plus a "More" sheet. */
-function BottomNav({ config }: { config: DashboardConfig }) {
+function BottomNav({ config, warm }: { config: DashboardConfig; warm: boolean }) {
   const pathname = usePathname();
   // Remember which page the sheet was opened on, so it closes by itself on navigation.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -270,7 +365,7 @@ function BottomNav({ config }: { config: DashboardConfig }) {
         </ul>
       </nav>
 
-      {moreOpen && <MoreSheet config={config} items={moreItems} onClose={() => setOpenedOn(null)} />}
+      {moreOpen && <MoreSheet config={config} items={moreItems} warm={warm} onClose={() => setOpenedOn(null)} />}
     </>
   );
 }
@@ -304,10 +399,12 @@ function TabLink({ item, active }: { item: DashboardNavItem; active: boolean }) 
 function MoreSheet({
   config,
   items,
+  warm,
   onClose,
 }: {
   config: DashboardConfig;
   items: DashboardNavItem[];
+  warm: boolean;
   onClose: () => void;
 }) {
   const pathname = usePathname();
@@ -360,6 +457,7 @@ function MoreSheet({
               item={item}
               active={isActive(pathname, item.href, config.home)}
               onNavigate={onClose}
+              warm={warm}
             />
           ))}
         </nav>

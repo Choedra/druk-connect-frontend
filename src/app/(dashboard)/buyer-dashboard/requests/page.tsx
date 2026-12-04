@@ -4,17 +4,24 @@ import { PageHeader } from "@/src/shared/dashboard/PageHeader";
 
 export default function RequestsPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
-        title="Vouch requests"
-        description="Respond to requests or offer your vouch."
+        title={
+          <>
+            Vouch{" "}
+            <span className="bg-linear-to-r from-accent-dark via-ember to-flame bg-clip-text text-transparent">
+              requests
+            </span>
+          </>
+        }
+        description="Listers you know can ask for your vouch. You can also offer one."
       />
-
-      <OfferVouchPanel />
 
       <section aria-label="Vouch requests">
         <IncomingVouchRequests />
       </section>
+
+      <OfferVouchPanel />
     </div>
   );
 }

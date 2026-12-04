@@ -43,7 +43,7 @@ export function IncomingVouchRequests() {
 
   if (isError) {
     return (
-      <div className="rounded-2xl border border-line bg-white px-5 py-8 text-center">
+      <div className="rounded-3xl border border-line bg-white px-5 py-10 text-center">
         <AlertCircle className="mx-auto h-7 w-7 text-muted" aria-hidden="true" />
         <h2 className="mt-3 text-sm font-semibold text-ink">
           Unable to load vouch requests
@@ -64,9 +64,11 @@ export function IncomingVouchRequests() {
 
   if (!requests || requests.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-line bg-white px-5 py-8 text-center">
-        <Inbox className="mx-auto h-7 w-7 text-muted" aria-hidden="true" />
-        <h2 className="mt-3 font-semibold text-ink">No vouch requests yet</h2>
+      <div className="rounded-3xl border-2 border-dashed border-line bg-white/60 px-5 py-10 text-center">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent-tint text-accent">
+          <Inbox className="h-5.5 w-5.5" aria-hidden="true" />
+        </span>
+        <h2 className="mt-4 font-bold text-ink">No vouch requests yet</h2>
         <p className="mt-1 text-sm text-muted">
           Requests from other community members will appear here.
         </p>
@@ -86,12 +88,12 @@ export function IncomingVouchRequests() {
       />
 
       {respondError && (
-        <p role="alert" className="mb-3 rounded-2xl bg-danger-tint p-4 text-sm text-danger">
+        <p role="alert" className="mb-3 rounded-2xl border border-danger/20 bg-danger-tint px-4 py-3 text-sm text-danger">
           {respondError.message}
         </p>
       )}
 
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+      <ul className="flex flex-col gap-3">
         {requests.map((request) => (
           <li key={request.requestId}>
             <VouchRequestCard
