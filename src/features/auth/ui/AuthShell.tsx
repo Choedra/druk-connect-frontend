@@ -89,6 +89,24 @@ export function AuthSwitch({ prompt, href, label }: { prompt: string; href: stri
   );
 }
 
+/** Orange information box for auth pages. */
+export function AuthNotice({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="rounded-2xl border border-accent-line bg-accent-tint px-4 py-3 text-sm leading-6 text-accent-dark">
+      {children}
+    </p>
+  );
+}
+
+/** Soft red error box for auth pages. */
+export function AuthError({ children }: { children: ReactNode }) {
+  return (
+    <div role="alert" className="rounded-2xl border border-danger/20 bg-danger-tint px-4 py-3 text-sm leading-6 text-danger">
+      {children}
+    </div>
+  );
+}
+
 /** White rounded card used for auth forms. */
 export function AuthCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (

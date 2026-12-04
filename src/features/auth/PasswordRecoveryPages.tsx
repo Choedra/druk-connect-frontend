@@ -8,7 +8,7 @@ import { Mail } from "lucide-react";
 import { requestPasswordReset, resetPassword } from "./api/passwordReset";
 import { useAuthStore } from "./store/authStore";
 import { useVouchRecoveryStore } from "./store/vouchRecoveryStore";
-import { AuthCard, AuthShell, AuthSwitch } from "./ui/AuthShell";
+import { AuthCard, AuthError, AuthNotice, AuthShell, AuthSwitch } from "./ui/AuthShell";
 import { Button, Hint, Label, PasswordInput, StepHeading, TextInput } from "./ui/Primitives";
 
 /** Same frame as sign in: heading above a white card, sign-in link below. */
@@ -19,22 +19,6 @@ function RecoveryShell({ heading, children }: { heading: ReactNode; children: Re
       <AuthCard>{children}</AuthCard>
       <AuthSwitch prompt="Remembered it?" href="/auth/login" label="Sign in" />
     </AuthShell>
-  );
-}
-
-function Notice({ children }: { children: ReactNode }) {
-  return (
-    <p role="status" className="rounded-2xl border border-accent-line bg-accent-tint px-4 py-3 text-sm leading-6 text-accent-dark">
-      {children}
-    </p>
-  );
-}
-
-function ErrorBox({ children }: { children: ReactNode }) {
-  return (
-    <div role="alert" className="rounded-2xl border border-danger/20 bg-danger-tint px-4 py-3 text-sm leading-6 text-danger">
-      {children}
-    </div>
   );
 }
 
@@ -96,16 +80,16 @@ export function ForgotPasswordPage() {
         </div>
 
         {request.isSuccess && (
-          <Notice>
+          <AuthNotice>
             {request.data.message} The link expires in 15 minutes. Only the newest link will work.
-          </Notice>
+          </AuthNotice>
         )}
         {notice && (
           <p role="status" className="text-sm text-muted">
             {notice}
           </p>
         )}
-        {request.isError && <ErrorBox>{request.error.message}</ErrorBox>}
+        {request.isError && <AuthError>{request.error.message}</AuthError>}
 
         <div className="pt-2">
           <Button type="submit" fullWidth loading={request.isPending} disabled={request.isPending}>
@@ -162,12 +146,12 @@ export function ResetPasswordPage({ token }: { token?: string }) {
       }
     >
       {!validToken ? (
-        <ErrorBox>
+        <AuthError>
           This reset link is incomplete or invalid.{" "}
           <Link href="/auth/forgot-password" className="font-bold underline">
             Request a new reset link.
           </Link>
-        </ErrorBox>
+        </AuthError>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <div>
@@ -203,14 +187,14 @@ export function ResetPasswordPage({ token }: { token?: string }) {
           </div>
 
           {(validation || reset.isError) && (
-            <ErrorBox>
+            <AuthError>
               {validation || reset.error?.message}
               {reset.isError && (
                 <Link href="/auth/forgot-password" className="mt-1 block font-bold underline">
                   Request a new reset link
                 </Link>
               )}
-            </ErrorBox>
+            </AuthError>
           )}
 
           <div className="pt-2">
