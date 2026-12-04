@@ -48,6 +48,17 @@
   --color-sky-soft: #e8f0fe;
   --color-pine: #1e6b4f;
   --color-pine-soft: #e3f2ec;
+
+  /* Modern landing page */
+  --color-accent: #ea580c;
+  --color-accent-dark: #c2410c;
+  --color-accent-tint: #fff4ec;
+  --color-accent-line: #fdd9bf;
+  --color-mist: #efebe3;
+  --color-cream: #f7f5f0;
+  --color-saffron: #ffb020;
+  --color-ember: #ff7a1a;
+  --color-flame: #ff3d5a;
 }
 
 @layer base {

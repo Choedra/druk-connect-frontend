@@ -85,11 +85,11 @@ export function ListingCardSkeleton() {
   );
 }
 
-function resolveImageUrl(imageUrl: string) {
+export function resolveImageUrl(imageUrl: string) {
   return imageUrl.startsWith("http") ? imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL}${imageUrl}`;
 }
 
-function getPriceLabel(listing: ListingSearchResult) {
+export function getPriceLabel(listing: ListingSearchResult) {
   if (listing.pricingType === "FREE") return "Free";
   if (listing.rateAmount === null) return "Contact lister";
   try {

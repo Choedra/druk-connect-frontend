@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 // Keep these answers in step with how the product actually works.
-type FaqItem = {
+export type FaqItem = {
   q: string;
   /** One entry per paragraph. */
   a: string[];
@@ -9,7 +9,7 @@ type FaqItem = {
   steps?: string[];
 };
 
-const FAQS: FaqItem[] = [
+export const FAQS: FaqItem[] = [
   {
     q: "What is Bhutanese Marketplace for?",
     a: [
