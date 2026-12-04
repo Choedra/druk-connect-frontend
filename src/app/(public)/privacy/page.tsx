@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LegalHero } from "@/src/features/legal/LegalHero";
+
 /* ------------------------------------------------------------------ */
 /* Fill these in before going live. Values in [brackets] are shown     */
 /* highlighted on the page so they're easy to spot.                    */
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 /* ------------------------------------------------------------------ */
 
 const linkClass =
-  "font-medium text-sky underline decoration-sky/30 underline-offset-4 transition-colors hover:decoration-sky";
+  "font-medium text-accent-dark underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
 
 function Value({ value }: { value: string }) {
   if (value.startsWith("[")) {
@@ -52,7 +54,7 @@ function Bullets({ items }: { items: ReactNode[] }) {
         <li key={i} className="flex gap-3">
           <span
             aria-hidden="true"
-            className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-sky"
+            className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
           />
           <span>{item}</span>
         </li>
@@ -69,9 +71,9 @@ function InfoTable({
   rows: [ReactNode, ReactNode][];
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
       <table className="w-full min-w-[520px] border-collapse text-left text-[0.95rem]">
-        <thead className="bg-canvas">
+        <thead className="bg-white">
           <tr>
             {head.map((h) => (
               <th
@@ -451,7 +453,7 @@ const SECTIONS: Section[] = [
     id: "contact",
     title: "Contact us",
     body: (
-      <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-line bg-canvas p-5 sm:grid-cols-[8rem_1fr] sm:p-6">
+      <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[8rem_1fr] sm:p-6">
         <dt className="font-semibold text-ink">Business</dt>
         <dd>Bhutanese Marketplace, operated by Phurpa Dorji</dd>
         <dt className="font-semibold text-ink">ABN</dt>
@@ -473,19 +475,14 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <main id="main" className="bg-white font-landing text-ink">
-      <header className="border-b border-line bg-canvas">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
-          <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
-            Privacy Policy
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
-            What we collect, why we collect it, who can see it, and how you can
-            access or delete it.
-          </p>
-          <p className="mt-6 text-sm text-faint">Last updated {LAST_UPDATED}</p>
-        </div>
-      </header>
+    <main id="main" className="bg-cream font-landing text-ink">
+      <LegalHero title="Privacy" accent="Policy">
+        <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
+          What we collect, why we collect it, who can see it, and how you can
+          access or delete it.
+        </p>
+        <p className="mt-6 text-sm text-faint">Last updated {LAST_UPDATED}</p>
+      </LegalHero>
 
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
         <nav aria-label="On this page" className="lg:col-span-4 xl:col-span-3">
@@ -496,7 +493,7 @@ export default function PrivacyPage() {
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className="flex gap-3 rounded-lg px-3 py-1.5 text-muted transition-colors hover:bg-canvas hover:text-ink"
+                    className="flex gap-3 rounded-lg px-3 py-1.5 text-muted transition-colors hover:bg-white hover:text-ink"
                   >
                     <span className="w-5 shrink-0 tabular-nums text-faint">
                       {i + 1}
@@ -517,7 +514,7 @@ export default function PrivacyPage() {
               className="scroll-mt-24 border-t border-line py-10 first:border-t-0 first:pt-0"
             >
               <h2 className="mb-5 flex items-baseline gap-3 text-2xl font-extrabold tracking-[-0.02em] text-ink">
-                <span className="text-base font-semibold tabular-nums text-sky">
+                <span className="text-base font-semibold tabular-nums text-accent-dark">
                   {i + 1}.
                 </span>
                 {s.title}

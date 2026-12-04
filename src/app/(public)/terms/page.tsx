@@ -8,6 +8,7 @@ import {
   termsHref,
   type TermsAudience,
 } from "@/src/features/legal/terms";
+import { LegalHero } from "@/src/features/legal/LegalHero";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions — Bhutanese Marketplace",
@@ -36,22 +37,17 @@ const CARDS: { audience: TermsAudience; icon: typeof Search; when: string }[] =
 
 export default function TermsOverviewPage() {
   return (
-    <main id="main" className="bg-white font-landing text-ink">
-      <header className="border-b border-line bg-canvas">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
-          <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
-            Terms and Conditions
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
-            Which terms apply depends on how you use Bhutanese Marketplace. Each
-            set starts with the same General Terms, followed by terms for that
-            role.
-          </p>
-          <p className="mt-6 text-sm text-faint">
-            Last updated {TERMS_LAST_UPDATED}
-          </p>
-        </div>
-      </header>
+    <main id="main" className="bg-cream font-landing text-ink">
+      <LegalHero title="Terms and" accent="Conditions">
+        <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
+          Which terms apply depends on how you use Bhutanese Marketplace. Each
+          set starts with the same General Terms, followed by terms for that
+          role.
+        </p>
+        <p className="mt-6 text-sm text-faint">
+          Last updated {TERMS_LAST_UPDATED}
+        </p>
+      </LegalHero>
 
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <ul className="grid gap-4 md:grid-cols-3">
@@ -61,9 +57,9 @@ export default function TermsOverviewPage() {
               <li key={audience}>
                 <Link
                   href={termsHref(audience)}
-                  className="group flex h-full flex-col rounded-3xl border border-line bg-white p-6 transition-colors hover:border-sky/40 hover:bg-canvas"
+                  className="group flex h-full flex-col rounded-3xl border border-line bg-white p-6 transition-colors hover:border-accent hover:bg-white"
                 >
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky-soft text-sky">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-tint text-accent-dark">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h2 className="mt-5 text-xl font-extrabold tracking-[-0.02em] text-ink">
@@ -73,7 +69,7 @@ export default function TermsOverviewPage() {
                     {doc.summary}
                   </p>
                   <p className="mt-4 text-sm leading-6 text-ink">{when}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-sky">
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-dark">
                     Read the {doc.title}
                     <ArrowRight
                       className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
@@ -90,7 +86,7 @@ export default function TermsOverviewPage() {
           How we handle your information is covered in our{" "}
           <Link
             href="/privacy"
-            className="font-medium text-sky underline decoration-sky/30 underline-offset-4 hover:decoration-sky"
+            className="font-medium text-accent-dark underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
           >
             Privacy Policy
           </Link>

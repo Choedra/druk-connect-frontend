@@ -11,6 +11,7 @@ import {
   type Clause,
   type TermsAudience,
 } from "@/src/features/legal/terms";
+import { LegalHero } from "@/src/features/legal/LegalHero";
 
 type Params = { audience: string };
 
@@ -36,7 +37,7 @@ export async function generateMetadata({
 }
 
 const linkClass =
-  "font-medium text-sky underline decoration-sky/30 underline-offset-4 transition-colors hover:decoration-sky";
+  "font-medium text-accent-dark underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
 
 function ClauseList({ clauses }: { clauses: Clause[] }) {
   return (
@@ -44,7 +45,7 @@ function ClauseList({ clauses }: { clauses: Clause[] }) {
       {clauses.map((c) => (
         <li key={c.id} id={`clause-${c.id}`} className="scroll-mt-24">
           <h3 className="flex items-baseline gap-3 text-lg font-bold text-ink">
-            <span className="min-w-8 text-sm font-semibold tabular-nums text-sky">
+            <span className="min-w-8 text-sm font-semibold tabular-nums text-accent-dark">
               {c.id}.
             </span>
             {c.title}
@@ -69,46 +70,46 @@ export default async function TermsPage({
   const doc = TERMS_DOCS[audience];
 
   return (
-    <main id="main" className="bg-white font-landing text-ink">
-      <header className="border-b border-line bg-canvas">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
+    <main id="main" className="bg-cream font-landing text-ink">
+      <LegalHero
+        title={doc.title.split(" ").slice(0, -1).join(" ")}
+        accent={doc.title.split(" ").slice(-1)[0]}
+        eyebrow={
           <Link
             href={termsHref()}
-            className="text-sm font-medium text-muted hover:text-ink"
+            className="mb-3 inline-block text-sm font-bold text-accent-dark hover:underline hover:underline-offset-4"
           >
             Terms and Conditions
           </Link>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
-            {doc.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
-            {doc.summary}
-          </p>
-          <p className="mt-6 text-sm text-faint">
-            Last updated {TERMS_LAST_UPDATED}
-          </p>
+        }
+      >
+        <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
+          {doc.summary}
+        </p>
+        <p className="mt-6 text-sm text-faint">
+          Last updated {TERMS_LAST_UPDATED}
+        </p>
 
-          <nav aria-label="Other terms" className="mt-8 flex flex-wrap gap-2">
-            {TERMS_AUDIENCES.map((a) => {
-              const active = a === audience;
-              return (
-                <Link
-                  key={a}
-                  href={termsHref(a)}
-                  aria-current={active ? "page" : undefined}
-                  className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
-                    active
-                      ? "bg-ink text-white"
-                      : "border border-line bg-white text-ink hover:border-ink/30"
-                  }`}
-                >
-                  {TERMS_DOCS[a].title}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-      </header>
+        <nav aria-label="Other terms" className="mt-8 flex flex-wrap gap-2">
+          {TERMS_AUDIENCES.map((a) => {
+            const active = a === audience;
+            return (
+              <Link
+                key={a}
+                href={termsHref(a)}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
+                  active
+                    ? "bg-ink text-white"
+                    : "border border-line bg-white text-ink hover:border-ink/30"
+                }`}
+              >
+                {TERMS_DOCS[a].title}
+              </Link>
+            );
+          })}
+        </nav>
+      </LegalHero>
 
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
         <aside className="lg:col-span-4 xl:col-span-3">
@@ -121,7 +122,7 @@ export default async function TermsPage({
                 <li>
                   <a
                     href="#part-1"
-                    className="block rounded-lg px-3 py-1.5 text-muted hover:bg-canvas hover:text-ink"
+                    className="block rounded-lg px-3 py-1.5 text-muted hover:bg-white hover:text-ink"
                   >
                     Part 1 — General Terms
                   </a>
@@ -129,14 +130,14 @@ export default async function TermsPage({
                 <li>
                   <a
                     href="#part-2"
-                    className="block rounded-lg px-3 py-1.5 text-muted hover:bg-canvas hover:text-ink"
+                    className="block rounded-lg px-3 py-1.5 text-muted hover:bg-white hover:text-ink"
                   >
                     Part 2 — {doc.partTwoTitle}
                   </a>
                 </li>
               </ul>
             </nav>
-            <p className="rounded-2xl border border-line bg-canvas p-4 text-sm leading-6 text-muted">
+            <p className="rounded-2xl border border-line bg-white p-4 text-sm leading-6 text-muted">
               Part 1 is the same for everyone. Part 2 covers what&apos;s
               specific to {doc.title.replace(" Terms", "").toLowerCase()}s.
             </p>

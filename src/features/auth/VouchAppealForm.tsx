@@ -5,6 +5,18 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useVouchRecoveryStore } from "./store/vouchRecoveryStore";
 import { useAuthStore } from "./store/authStore";
 import { apiFetch } from "@/src/lib/api/client";
+import { Mail } from "lucide-react";
+import { AuthError, AuthNotice } from "./ui/AuthShell";
+import { Button, Label, TextInput, cn, inputBase, inputRest } from "./ui/Primitives";
+
+const linkClass = "font-bold text-accent-dark underline underline-offset-4";
+
+/** Status label colours, so the state reads at a glance. */
+const STATUS_TONE: Record<string, string> = {
+  PENDING: "bg-accent-tint text-accent-dark",
+  APPROVED: "bg-jade-tint text-jade",
+  REJECTED: "bg-danger-tint text-danger",
+};
 type Appeal = {
   id: string | null;
   email: string;
@@ -77,57 +89,55 @@ export function VouchAppealForm({
   )
     return null;
   return (
-    <section className="space-y-4 rounded-xl border border-line bg-surface p-5">
-      <h2 className="text-xl font-semibold">Vouch appeal</h2>
-      <p className="text-sm text-muted">
-        From the second approved withdrawal, an admin must approve your appeal
-        before you can sign in or request or receive more vouches. Your account email is
-        fixed.
-      </p>
+    <section className="space-y-4 rounded-3xl border border-line bg-white p-5 shadow-[0_24px_60px_-30px_rgba(20,22,42,0.3)] sm:p-6">
+      <div>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-ink">Vouch appeal</h2>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          From the second approved withdrawal, an admin must approve your appeal
+          before you can sign in or request or receive more vouches. Your account
+          email is fixed.
+        </p>
+      </div>
       {!token && !recovery && !user && (
-        <p>
-          <Link className="underline" href="/auth/vouch-recovery">
+        <p className="text-sm leading-6 text-muted">
+          <Link className={linkClass} href="/auth/vouch-recovery">
             Sign in through vouch recovery
           </Link>{" "}
           or open the private link in your appeal email.
         </p>
       )}
-      {q.isPending && (token || recovery || user) && <p>Loading appeal…</p>}
-      {q.isError && (
-        <p role="alert" className="text-danger">
-          {q.error.message}
-        </p>
+      {q.isPending && (token || recovery || user) && (
+        <p role="status" className="text-sm text-muted">Loading appeal…</p>
       )}
+      {q.isError && <AuthError>{q.error.message}</AuthError>}
       {q.data && (
         <>
-          <label className="grid gap-1 text-sm">
-            Lister email
-            <input
-              type="email"
-              readOnly
-              value={q.data.email}
-              className="rounded-lg border border-line bg-background p-3"
-            />
-          </label>
-          <p className="text-sm">
-            Approved withdrawals: <strong>{q.data.withdrawalCount}</strong> ·
-            Status: <strong>{q.data.status.replaceAll("_", " ")}</strong>
-          </p>
+          <div>
+            <Label htmlFor="appeal-email">Lister email</Label>
+            <TextInput id="appeal-email" type="email" icon={Mail} readOnly value={q.data.email} className="text-muted" />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold">
+            <span className="rounded-full bg-mist px-3 py-1.5 text-muted">
+              Approved withdrawals: {q.data.withdrawalCount}
+            </span>
+            <span className={cn("rounded-full px-3 py-1.5", STATUS_TONE[q.data.status] ?? "bg-mist text-muted")}>
+              {q.data.status.replaceAll("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}
+            </span>
+          </div>
           {q.data.moderationReason && (
-            <p className="whitespace-pre-wrap text-sm">
-              Admin reason: {q.data.moderationReason}
+            <p className="whitespace-pre-wrap rounded-2xl bg-mist px-4 py-3 text-sm leading-6 text-ink">
+              <span className="font-bold">Admin reason:</span> {q.data.moderationReason}
             </p>
           )}
           {q.data.status === "PENDING" && (
-            <p role="status">
-              Your appeal is waiting for review. You can return here to check
-              the decision.
-            </p>
+            <AuthNotice>
+              Your appeal is waiting for review. You can return here to check the decision.
+            </AuthNotice>
           )}
           {q.data.status === "APPROVED" && (
-            <p className="text-sm">
+            <p className="text-sm leading-6 text-muted">
               Your appeal is approved.{" "}
-              <Link className="underline" href="/auth/vouch-recovery">
+              <Link className={linkClass} href="/auth/vouch-recovery">
                 Continue vouch recovery
               </Link>{" "}
               or return to your dashboard.
@@ -135,39 +145,44 @@ export function VouchAppealForm({
           )}
           {["AWAITING_SUBMISSION", "REJECTED"].includes(q.data.status) && (
             <form
-              className="space-y-3"
+              className="space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 submit.mutate();
               }}
             >
-              <label className="grid gap-1 text-sm">
-                Why should your account be allowed to receive vouches again?
+              <div>
+                <Label htmlFor="appeal-reason">
+                  Why should your account be allowed to receive vouches again?
+                </Label>
                 <textarea
+                  id="appeal-reason"
                   required
                   maxLength={3000}
                   rows={5}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="rounded-lg border border-line p-3"
+                  placeholder="Explain what happened and what has changed."
+                  className={cn(inputBase, inputRest, "min-h-32 resize-y py-3 leading-6")}
                 />
-              </label>
-              <button
+                <p className="mt-1.5 text-right text-[13px] tabular-nums text-faint">
+                  {reason.length} / 3000
+                </p>
+              </div>
+              <Button
+                type="submit"
+                fullWidth
+                loading={submit.isPending}
                 disabled={submit.isPending || !reason.trim()}
-                className="rounded-lg bg-brand px-4 py-2 font-semibold text-white disabled:opacity-50"
               >
-                {submit.isPending ? "Submitting…" : "Submit appeal"}
-              </button>
+                {submit.isPending ? "Submitting" : "Submit appeal"}
+              </Button>
             </form>
           )}
         </>
       )}
-      {submit.isError && (
-        <p role="alert" className="text-danger">
-          {submit.error.message}
-        </p>
-      )}
-      {submit.isSuccess && <p role="status">Appeal submitted successfully.</p>}
+      {submit.isError && <AuthError>{submit.error.message}</AuthError>}
+      {submit.isSuccess && <AuthNotice>Appeal submitted successfully.</AuthNotice>}
     </section>
   );
 }

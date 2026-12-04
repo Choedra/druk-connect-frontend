@@ -42,7 +42,7 @@ function Email() {
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}`}
-      className="font-medium text-sky underline decoration-sky/30 underline-offset-4 hover:decoration-sky"
+      className="font-medium text-accent-dark underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
     >
       {CONTACT_EMAIL}
     </a>
@@ -56,7 +56,7 @@ export function Bullets({ items }: { items: ReactNode[] }) {
         <li key={i} className="flex gap-3">
           <span
             aria-hidden="true"
-            className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-sky"
+            className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
           />
           <span>{item}</span>
         </li>
