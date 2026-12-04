@@ -25,10 +25,10 @@ import { FilterBar } from "./ui/FilterBar";
 
 const PAGE_SIZE = 12;
 
-type Filters = { q?: string; state?: string; category?: string; page: number };
+export type Filters = { q?: string; state?: string; category?: string; page: number };
 
 /** Reads and validates filters from the URL. Unknown states/categories are ignored. */
-function readFilters(params: URLSearchParams): Filters {
+export function readFilters(params: URLSearchParams): Filters {
   const q = params.get("q")?.trim() || undefined;
   const state = params.get("state");
   const category = params.get("category");
@@ -42,7 +42,7 @@ function readFilters(params: URLSearchParams): Filters {
 }
 
 /** Builds a results URL under basePath. Changing any filter resets to page 1. */
-function buildHref(
+export function buildHref(
   basePath: string,
   current: Filters,
   changes: {
@@ -62,7 +62,7 @@ function buildHref(
   return s ? `${basePath}?${s}` : basePath;
 }
 
-function headingFor({ q, state, category }: Filters) {
+export function headingFor({ q, state, category }: Filters) {
   const place = state ? stateName(state) : undefined;
   if (q) return `Results for “${q}”${place ? ` in ${place}` : ""}`;
   if (category) return `${category} in ${place ?? "Australia"}`;

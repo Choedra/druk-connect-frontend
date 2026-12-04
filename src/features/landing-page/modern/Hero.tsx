@@ -3,11 +3,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, Gift, MapPin, Plus, Search, Star } from "lucide-react";
+import { BadgeCheck, Gift, Plus, Star } from "lucide-react";
 
-import { LISTING_CATEGORIES, LISTING_STATES } from "@/src/features/listing/constants/categories";
+import { LISTING_CATEGORIES } from "@/src/features/listing/constants/categories";
 import { useSearchListings } from "@/src/features/listing/hooks/useSearchListings";
 import { ListingTile, ListingTileSkeleton } from "./ListingTile";
+import { SearchBar } from "./SearchBar";
 
 const QUICK = LISTING_CATEGORIES.slice(0, 4);
 const PROMISES = [
@@ -49,38 +50,9 @@ export function Hero() {
             Rooms, food, jobs and trusted services from people near you.
           </motion.p>
 
-          <motion.form
-            {...up(0.24)}
-            action="/services"
-            role="search"
-            className="mt-6 flex flex-col gap-1.5 rounded-3xl border border-line bg-white p-2 shadow-[0_24px_60px_-28px_rgba(20,22,42,0.3)] sm:mt-7 sm:flex-row sm:items-center sm:rounded-full"
-          >
-            <label className="flex min-w-0 flex-1 items-center gap-3 px-3.5">
-              <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
-              <span className="sr-only">What do you need help with?</span>
-              <input
-                name="q"
-                type="search"
-                placeholder="What do you need help with?"
-                className="w-full bg-transparent py-3 text-base text-ink placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-              />
-            </label>
-            <label className="flex items-center gap-3 border-t border-line px-3.5 sm:border-l sm:border-t-0">
-              <MapPin className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
-              <span className="sr-only">State</span>
-              <select name="state" defaultValue="" className="w-full cursor-pointer bg-transparent py-3 text-base text-ink focus:outline-none sm:w-36">
-                <option value="">All states</option>
-                {LISTING_STATES.map((s) => (
-                  <option key={s.code} value={s.code}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className="rounded-2xl bg-linear-to-r from-saffron to-ember px-7 py-3.5 text-base font-bold text-ink shadow-[0_10px_24px_-10px_rgba(255,122,26,0.8)] transition-transform hover:scale-[1.02] active:scale-[0.97] sm:rounded-full">
-              Search
-            </button>
-          </motion.form>
+          <motion.div {...up(0.24)} className="mt-6 sm:mt-7">
+            <SearchBar />
+          </motion.div>
 
           <motion.div {...up(0.32)} className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <span className="hidden shrink-0 pr-1 text-sm font-semibold text-muted sm:inline lg:hidden xl:inline">Popular:</span>

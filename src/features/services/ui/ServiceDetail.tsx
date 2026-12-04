@@ -43,11 +43,12 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
-    <main
-      id="main"
-      className="min-h-screen bg-white pb-28 font-landing text-ink lg:pb-0"
-    >
-      <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 lg:pb-24 lg:pt-10">
+    <main id="main" className="relative isolate min-h-screen pb-28 lg:pb-0">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(55%_80%_at_0%_0%,#ffd9b0,transparent_70%),radial-gradient(45%_70%_at_100%_0%,#ffc8d2,transparent_70%)] opacity-70"
+      />
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-8 lg:pb-24 lg:pt-10">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -55,7 +56,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
         >
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 font-medium transition-colors hover:text-sky"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-bold text-ink transition-colors hover:border-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             All services
@@ -65,7 +66,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
 
           <Link
             href={`/services?category=${encodeURIComponent(listing.listingCategory)}`}
-            className="transition-colors hover:text-sky"
+            className="font-semibold transition-colors hover:text-accent-dark"
           >
             {listing.listingCategory}
           </Link>
@@ -77,7 +78,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
           </span>
         </nav>
 
-        <div className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] lg:gap-12">
+        <div className="mt-5 grid items-start gap-6 sm:mt-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] lg:gap-8">
           {/* Main content */}
           <div className="min-w-0">
             <ServiceGallery
@@ -89,20 +90,20 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
             />
 
             {/* Listing header */}
-            <section className="mt-8">
+            <section className="mt-4 rounded-3xl border border-line bg-white p-5 sm:p-7">
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-sky-soft px-3 py-1 text-xs font-semibold text-sky">
+                <span className="rounded-full border border-accent-line bg-accent-tint px-3 py-1 text-xs font-bold text-accent-dark">
                   {listing.listingCategory}
                 </span>
                 {listing.serviceType && (
-                  <span className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted">
+                  <span className="rounded-full border border-line bg-cream px-3 py-1 text-xs font-bold text-muted">
                     {listing.serviceType}
                   </span>
                 )}
               </div>
 
               <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <h1 className="max-w-2xl text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-4xl">
+                <h1 className="max-w-2xl text-[1.85rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-balance sm:text-[2.5rem]">
                   {listing.listingTitle}
                 </h1>
 
@@ -144,7 +145,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
             </section>
 
             {/* About */}
-            <section className="mt-9 border-t border-line py-8">
+            <section className="mt-4 rounded-3xl border border-line bg-white p-5 sm:p-7">
               <SectionHeading>About this service</SectionHeading>
 
               <p className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted">
@@ -152,15 +153,15 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
               </p>
             </section>
 
-            <section className="border-t border-line py-7">
-              <SectionHeading>Service details</SectionHeading>
+            <section className="mt-4 rounded-3xl border border-line bg-white p-5 sm:p-7">
+              <SectionHeading className="mb-1">Service details</SectionHeading>
               <DetailRow label="Location" value={serviceLocation(listing) || "Not specified"} />
               <DetailRow label="Coverage suburb" value={listing.coverageSuburb || "Not specified"} />
               <DetailRow label="Service type" value={listing.serviceType} />
             </section>
 
             {/* Availability */}
-            <section className="border-t border-line py-8">
+            <section className="mt-4 rounded-3xl border border-line bg-white p-5 sm:p-7">
               <SectionHeading>Availability</SectionHeading>
 
               <div className="inline-flex items-center gap-2 rounded-full bg-pine-soft px-4 py-2 text-sm font-semibold text-pine">
@@ -176,7 +177,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
             </section>
 
             {/* Reviews */}
-            <section className="border-t border-line py-8">
+            <section className="mt-4 rounded-3xl border border-line bg-white p-5 sm:p-7">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <SectionHeading className="mb-0">Reviews</SectionHeading>
 
@@ -195,7 +196,7 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
                   ))}
                 </ul>
               ) : (
-                <div className="mt-6 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
+                <div className="mt-6 rounded-2xl border-2 border-dashed border-line bg-cream px-6 py-10 text-center">
                   <p className="font-semibold">No reviews yet</p>
                   <p className="mt-1 text-sm text-muted">
                     Used this service? Your review helps the next person
@@ -207,13 +208,13 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
           </div>
 
           {/* Sidebar */}
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:mt-0">
             <ProviderCard listing={listing} contact={contact} />
 
-            <div className="rounded-2xl bg-sky-soft/60 p-5">
+            <div className="rounded-3xl border border-accent-line bg-accent-tint p-5">
               <div className="flex gap-3">
                 <ShieldCheck
-                  className="mt-0.5 h-5 w-5 shrink-0 text-sky"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-accent"
                   aria-hidden="true"
                 />
 
@@ -234,10 +235,10 @@ export function ServiceDetail({ listing }: ServiceDetailProps) {
 
       {/* Mobile contact bar: the sidebar sits below all the content on small screens */}
       {listing.lister.whatsappLink && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-5 py-3 backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/90 px-4 py-3 backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex max-w-xl items-center gap-4">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-bold">{getPriceLabel(listing)}</p>
+              <p className="truncate text-lg font-extrabold">{getPriceLabel(listing)}</p>
               <p className="truncate text-xs text-muted">
                 {listing.lister.name}
               </p>
@@ -300,7 +301,7 @@ function WhatsAppButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-sky text-[15px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(47,111,237,0.7)] transition-colors duration-200 hover:bg-sky-dark ${
+      className={`flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-linear-to-r from-saffron to-ember text-[15px] font-bold text-ink shadow-[0_10px_24px_-10px_rgba(255,122,26,0.8)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.97] motion-reduce:transition-none ${
         compact ? "ml-auto px-5" : "w-full px-4"
       }`}
     >
@@ -330,7 +331,7 @@ function ServiceGallery({
     const Icon = meta.icon;
     return (
       <div
-        className={`grid aspect-video place-items-center rounded-3xl ${meta.tile}`}
+        className={`grid aspect-video place-items-center rounded-3xl border border-line ${meta.tile}`}
       >
         <Icon className="h-16 w-16 opacity-80" strokeWidth={1.4} aria-hidden="true" />
       </div>
@@ -380,7 +381,7 @@ function ServiceGallery({
 
       {/* Mobile gallery */}
       <div className="sm:hidden">
-        <div className="aspect-4/3 overflow-hidden rounded-3xl bg-canvas">
+        <div className="aspect-4/3 overflow-hidden rounded-3xl bg-mist">
           {/* eslint-disable-next-line @next/next/no-img-element -- images come from the backend host */}
           <img
             src={imageUrls[safeActiveImage]}
@@ -397,7 +398,7 @@ function ServiceGallery({
                 type="button"
                 onClick={() => onImageChange(index)}
                 className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${
-                  safeActiveImage === index ? "border-sky" : "border-transparent"
+                  safeActiveImage === index ? "border-accent" : "border-transparent"
                 }`}
                 aria-label={`View image ${index + 1}`}
                 aria-pressed={safeActiveImage === index}
@@ -434,8 +435,8 @@ function GalleryImage({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative min-h-0 w-full overflow-hidden bg-canvas ${
-        active ? "ring-2 ring-sky ring-offset-2" : ""
+      className={`group relative min-h-0 w-full overflow-hidden bg-mist ${
+        active ? "ring-2 ring-accent ring-offset-2 ring-offset-cream" : ""
       } ${className}`}
       aria-label={`View ${title}`}
     >
@@ -480,13 +481,13 @@ function ProviderCard({
   const { user } = contact;
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.25)]">
+    <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_24px_60px_-30px_rgba(20,22,42,0.3)] sm:p-6">
       {/* Provider */}
       <div className="flex items-center gap-3.5">
         <ProfileAvatar name={lister.name} imageUrl={lister.profileImageUrl} className="h-14 w-14 text-base" />
 
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-bold">{lister.name}</h2>
+          <h2 className="truncate text-lg font-extrabold tracking-[-0.01em]">{lister.name}</h2>
 
           <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-pine">
             <BadgeCheck className="h-4 w-4" aria-hidden="true" />
@@ -530,7 +531,7 @@ function ProviderCard({
       )}
 
       {/* Provider stats */}
-      <dl className="my-5 grid grid-cols-3 divide-x divide-line rounded-2xl border border-line py-4">
+      <dl className="my-5 grid grid-cols-3 divide-x divide-line rounded-2xl bg-cream py-4">
         <ProviderStat
           value={
             listing.averageRatingStar > 0
@@ -588,7 +589,7 @@ function RatingSummary({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="text-3xl font-extrabold">
+      <span className="text-3xl font-extrabold tracking-tight">
         {rating > 0 ? rating.toFixed(1) : "—"}
       </span>
 
@@ -624,7 +625,7 @@ function ProviderStat({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col-reverse px-2 text-center">
       <dt className="mt-0.5 text-xs text-muted">{label}</dt>
-      <dd className="truncate text-base font-bold">{value}</dd>
+      <dd className="truncate text-base font-extrabold">{value}</dd>
     </div>
   );
 }
@@ -632,7 +633,7 @@ function ProviderStat({ value, label }: { value: string; label: string }) {
 // Used by the "Service details" section that is currently commented out above.
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-line py-3.5">
+    <div className="flex items-center justify-between gap-6 border-b border-line py-3.5 last:border-b-0 last:pb-0">
       <span className="text-sm text-muted">{label}</span>
 
       <span className="text-right text-sm font-semibold text-ink">{value}</span>
@@ -643,12 +644,12 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 function ReviewCard({ review }: { review: ListingReview }) {
   const name = review.reviewer?.trim() || review.reviewerName?.trim() || "Community member";
   return (
-    <article className="rounded-2xl border border-line p-5">
+    <article className="rounded-2xl bg-cream p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <ProfileAvatar name={name} imageUrl={review.profileImageUrl} className="h-9 w-9 text-xs" />
           <div>
-            <p className="text-sm font-semibold">{name}</p>
+            <p className="text-sm font-bold">{name}</p>
             {typeof review.rating === "number" && (
               <Stars rating={review.rating} size="h-3.5 w-3.5" />
             )}
@@ -677,7 +678,7 @@ function SectionHeading({
   className?: string;
 }) {
   return (
-    <h2 className={`text-xl font-bold tracking-tight ${className}`}>
+    <h2 className={`text-lg font-extrabold tracking-[-0.02em] sm:text-xl ${className}`}>
       {children}
     </h2>
   );
