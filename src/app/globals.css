@@ -148,6 +148,26 @@
 }
 
 /*
+ * Warm auth pages (sign in, sign up): remaps the shared auth form colours
+ * to the landing page palette. Other pages using .theme-marketplace stay blue.
+ */
+.theme-warm {
+  --color-brand: var(--color-accent);
+  --color-brand-dark: var(--color-accent-dark);
+  --color-brand-tint: var(--color-accent-tint);
+  --color-brand-line: var(--color-accent-line);
+  --color-background: var(--color-cream);
+  font-family: var(--font-landing);
+}
+.theme-warm [data-primary] {
+  background-image: linear-gradient(to right, var(--color-saffron), var(--color-ember));
+  color: var(--color-ink);
+  font-weight: 800;
+  box-shadow: 0 12px 28px -12px rgba(255, 122, 26, 0.85);
+}
+
+
+/*
  * Buyer dashboard: used together with .theme-marketplace. Some dashboard
  * components are shared with the lister and admin dashboards, so these
  * adjustments are scoped here instead of edited into those components.

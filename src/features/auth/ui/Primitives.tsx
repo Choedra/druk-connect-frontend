@@ -5,8 +5,8 @@ import type {
   InputHTMLAttributes,
   ReactNode,
 } from "react";
-import { forwardRef } from "react";
-import { ArrowLeft } from "lucide-react";
+import { forwardRef, useState } from "react";
+import { ArrowLeft, Eye, EyeOff, Lock, type LucideIcon } from "lucide-react";
 
 export function cn(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -57,22 +57,34 @@ export function BackLink({ onClick }: { onClick: () => void }) {
   );
 }
 
+/**
+ * Page heading for every auth screen, shown above the card.
+ * `accent` is the last word, drawn in the orange gradient.
+ */
 export function StepHeading({
   title,
+  accent,
   description,
 }: {
   title: string;
+  accent?: string;
   description: ReactNode;
 }) {
   return (
-    <header className="mb-8">
-      <h1 className="text-[28px] font-extrabold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[32px]">
+    <header className="mb-6">
+      <h1 className="text-[2.2rem] font-extrabold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[2.5rem]">
         {title}
+        {accent && (
+          <>
+            {" "}
+            <span className="bg-linear-to-r from-accent-dark via-ember to-flame bg-clip-text text-transparent">
+              {accent}
+            </span>
+          </>
+        )}
       </h1>
 
-      <p className="mt-3 max-w-[44ch] text-[15px] leading-6 text-muted">
-        {description}
-      </p>
+      <p className="mt-2 text-base leading-relaxed text-muted">{description}</p>
     </header>
   );
 }
@@ -91,7 +103,7 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-1.5 block text-[13.5px] font-medium text-ink"
+      className="mb-1.5 block text-sm font-bold text-ink"
     >
       {children}
       {optional && <span className="font-normal text-faint"> — optional</span>}
@@ -100,51 +112,130 @@ export function Label({
 }
 
 export function Hint({ children }: { children: ReactNode }) {
-  return (
-    <p className="mt-1.5 text-[12.5px] leading-5 text-faint">{children}</p>
-  );
+  return <p className="mt-1.5 text-[13px] leading-5 text-faint">{children}</p>;
 }
 
-export function FieldError({ children }: { children?: ReactNode }) {
+export function FieldError({
+  id,
+  children,
+}: {
+  id?: string;
+  children?: ReactNode;
+}) {
   if (!children) return null;
 
   return (
-    <p role="alert" className="mt-1.5 text-[12.5px] leading-5 text-danger">
+    <p
+      id={id}
+      role="alert"
+      className="mt-1.5 text-[13px] leading-5 text-danger"
+    >
       {children}
     </p>
   );
 }
 
+// One field style for every auth form. 16px text stops iPhones
+// zooming into the field on focus.
 export const inputBase =
-  "w-full rounded-xl border bg-surface px-4 text-[15px] text-ink outline-none transition placeholder:text-faint/75";
+  "w-full rounded-2xl border bg-white px-4 text-base text-ink outline-none transition placeholder:text-faint";
 
 export const inputRest =
-  "border-line hover:border-line-strong focus:border-brand focus:ring-[3.5px] focus:ring-brand/15";
+  "border-line hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/15";
 
 export const inputInvalid =
-  "border-danger bg-danger-tint focus:border-danger focus:ring-[3.5px] focus:ring-danger/15";
+  "border-danger bg-danger-tint focus:border-danger focus:ring-4 focus:ring-danger/15";
+
+/** Same look as an input, for wrappers such as the +61 phone field. */
+export const fieldShell =
+  "flex h-12 items-stretch overflow-hidden rounded-2xl border bg-white transition";
+
+export const fieldShellRest =
+  "border-line hover:border-line-strong focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15";
+
+export const fieldShellInvalid =
+  "border-danger bg-danger-tint focus-within:ring-4 focus-within:ring-danger/15";
+
+function FieldIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <Icon
+      className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-faint"
+      aria-hidden="true"
+    />
+  );
+}
 
 interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
+  /** Optional icon inside the field, on the left. */
+  icon?: LucideIcon;
 }
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
-  function TextInput({ invalid = false, className, ...props }, ref) {
-    return (
+  function TextInput({ invalid = false, icon, className, ...props }, ref) {
+    const input = (
       <input
         ref={ref}
         aria-invalid={invalid || undefined}
         className={cn(
           inputBase,
           "h-12",
+          icon && "pl-11",
           invalid ? inputInvalid : inputRest,
           className,
         )}
         {...props}
       />
     );
+
+    if (!icon) return input;
+
+    return (
+      <div className="relative">
+        <FieldIcon icon={icon} />
+        {input}
+      </div>
+    );
   },
 );
+
+/** Password field with a lock icon and a show/hide button. */
+export function PasswordInput({
+  invalid = false,
+  className,
+  ...props
+}: Omit<TextInputProps, "type" | "icon">) {
+  const [show, setShow] = useState(false);
+
+  return (
+    <div className="relative">
+      <FieldIcon icon={Lock} />
+      <input
+        type={show ? "text" : "password"}
+        aria-invalid={invalid || undefined}
+        className={cn(
+          inputBase,
+          "h-12 pl-11 pr-13",
+          invalid ? inputInvalid : inputRest,
+          className,
+        )}
+        {...props}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((current) => !current)}
+        className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-xl text-muted transition hover:bg-mist hover:text-ink"
+        aria-label={show ? "Hide password" : "Show password"}
+      >
+        {show ? (
+          <EyeOff className="h-5 w-5" strokeWidth={1.8} />
+        ) : (
+          <Eye className="h-5 w-5" strokeWidth={1.8} />
+        )}
+      </button>
+    </div>
+  );
+}
 
 /* ── Buttons ──────────────────────────────────────────────── */
 
@@ -166,16 +257,16 @@ export function Button({
   const styles = {
     primary:
       "bg-brand text-white shadow-[0_8px_20px_-10px_rgba(47,111,237,0.7)] hover:bg-brand-dark active:scale-[0.995]",
-    secondary:
-      "border border-line-strong bg-surface text-ink hover:border-ink/25 hover:bg-background",
+    secondary: "border border-line bg-white text-ink hover:border-brand",
     quiet: "text-faint hover:text-ink",
   }[variant];
 
   return (
     <button
+      data-primary={variant === "primary" || undefined}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-55",
+        "inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-6 text-base font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transform-none",
         fullWidth && "w-full",
         styles,
         className,

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button, StepHeading, cn } from "../Primitives";
+import { AuthCard } from "../AuthShell";
 import { GUIDELINES } from "../../constants/onboarding";
 import { termsHref } from "@/src/features/legal/terms";
 
@@ -30,86 +31,90 @@ export function AgreeFinish({
   return (
     <div className="animate-step">
       <StepHeading
-        title="Agree and finish"
+        title="Agree and"
+        accent="finish"
         description="Three ground rules. They exist because this community is small enough that one bad actor is felt by everyone."
       />
 
-      <ul className="rounded-xl border border-line bg-surface">
-        {guidelines.map((guideline, index) => {
-          const Icon = guideline.icon;
+      <AuthCard>
 
-          return (
-            <li
-              key={guideline.title}
-              className={cn(
-                "flex gap-3.5 p-4",
-                index > 0 && "border-t border-line",
-              )}
+        <ul className="rounded-xl border border-line bg-surface">
+          {guidelines.map((guideline, index) => {
+            const Icon = guideline.icon;
+
+            return (
+              <li
+                key={guideline.title}
+                className={cn(
+                  "flex gap-3.5 p-4",
+                  index > 0 && "border-t border-line",
+                )}
+              >
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-tint text-brand">
+                  <Icon className="h-4.25 w-4.25" strokeWidth={1.8} />
+                </span>
+
+                <div>
+                  <p className="text-[14px] font-medium leading-5 text-ink">
+                    {guideline.title}
+                  </p>
+
+                  <p className="mt-1 text-[13px] leading-5 text-muted">
+                    {guideline.description}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-5 space-y-2.5">
+          <Consent
+            id="accept-guidelines"
+            checked={guidelinesAccepted}
+            onChange={setGuidelinesAccepted}
+          >
+            I&apos;ve read the community guidelines and I&apos;ll follow them.
+          </Consent>
+
+          <Consent
+            id="accept-terms"
+            checked={termsAccepted}
+            onChange={setTermsAccepted}
+          >
+            I agree to the{" "}
+            <Link
+              href={termsHref(role === "LISTER" ? "listers" : "users")}
+              target="_blank"
+              className="font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition hover:decoration-ink"
             >
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-tint text-brand">
-                <Icon className="h-4.25 w-4.25" strokeWidth={1.8} />
-              </span>
+              terms
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              className="font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition hover:decoration-ink"
+            >
+              privacy policy
+            </Link>
+            , and I understand Bhutanese Marketplace is a listing platform only —
+            it doesn&apos;t verify, inspect or insure any service, and
+            arrangements are made between members directly.
+          </Consent>
+        </div>
 
-              <div>
-                <p className="text-[14px] font-medium leading-5 text-ink">
-                  {guideline.title}
-                </p>
-
-                <p className="mt-1 text-[13px] leading-5 text-muted">
-                  {guideline.description}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="mt-5 space-y-2.5">
-        <Consent
-          id="accept-guidelines"
-          checked={guidelinesAccepted}
-          onChange={setGuidelinesAccepted}
-        >
-          I&apos;ve read the community guidelines and I&apos;ll follow them.
-        </Consent>
-
-        <Consent
-          id="accept-terms"
-          checked={termsAccepted}
-          onChange={setTermsAccepted}
-        >
-          I agree to the{" "}
-          <Link
-            href={termsHref(role === "LISTER" ? "listers" : "users")}
-            target="_blank"
-            className="font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition hover:decoration-ink"
+        <div className="mt-8">
+          <Button
+            type="button"
+            fullWidth
+            disabled={!canFinish || isLoading}
+            loading={isLoading}
+            onClick={onFinish}
           >
-            terms
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/privacy"
-            className="font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition hover:decoration-ink"
-          >
-            privacy policy
-          </Link>
-          , and I understand Bhutanese Marketplace is a listing platform only —
-          it doesn&apos;t verify, inspect or insure any service, and
-          arrangements are made between members directly.
-        </Consent>
-      </div>
-
-      <div className="mt-8">
-        <Button
-          type="button"
-          fullWidth
-          disabled={!canFinish || isLoading}
-          loading={isLoading}
-          onClick={onFinish}
-        >
-          {isLoading ? "Setting up your account" : "Agree and finish"}
-        </Button>
-      </div>
+            {isLoading ? "Setting up your account" : "Agree and finish"}
+          </Button>
+        </div>
+      </AuthCard>
     </div>
   );
 }

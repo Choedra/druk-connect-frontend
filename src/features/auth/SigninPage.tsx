@@ -3,10 +3,11 @@
 import { useVouchRecoveryStore } from "./store/vouchRecoveryStore";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { AuthCard, AuthPromises, AuthShell, AuthSwitch } from "./ui/AuthShell";
+import { StepHeading } from "./ui/Primitives";
 
 import { SignInForm } from "./ui/sign-in/SignInForm";
-import { SignInBrandPanel } from "./ui/sign-in/SignInBrandPanel";
 import { useLogin } from "./hooks/useLogin";
 import { useAuthStore } from "./store/authStore";
 import { reviewReturnPath } from "@/src/shared/routes/reviewReturnPath";
@@ -14,6 +15,7 @@ import { getDashboardRoute } from "@/src/shared/routes/getDashboardRoute";
 
 export default function SignInPage({ redirectTo, passwordReset = false }: { redirectTo?: string; passwordReset?: boolean }) {
   const router = useRouter();
+  const reduce = useReducedMotion();
 
   const completionNotice = useVouchRecoveryStore(
     (state) => state.completionNotice,
@@ -72,54 +74,46 @@ export default function SignInPage({ redirectTo, passwordReset = false }: { redi
     );
   };
 
+  const reviewNotice = reviewReturnPath(redirectTo)?.startsWith("/buyer-dashboard/services/");
+
   return (
-    <main className="min-h-screen bg-background text-ink lg:flex">
-      <SignInBrandPanel />
+    <AuthShell>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <StepHeading title="Welcome" accent="back" description="Sign in to buy, sell and find help from your community." />
+      </motion.div>
 
-      <section className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[41%]">
-        {/* Mobile brand bar (the side panel is hidden below lg) */}
-        <header className="border-b border-line bg-background/85 px-6 py-4 backdrop-blur-md lg:hidden">
-          <Link
-            href="/"
-            aria-label="Bhutanese Marketplace home"
-            className="inline-flex items-center gap-2.5 text-ink"
-          >
-            <span className="text-[18px] font-extrabold leading-none tracking-tight">
-              Bhutanese Marketplace
-            </span>
-          </Link>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="flex min-h-full justify-center px-6 pb-16 pt-8 sm:px-10 lg:px-12 lg:py-12">
-            <div className="w-full max-w-110 lg:my-auto">
-              {reviewReturnPath(redirectTo)?.startsWith(
-                "/buyer-dashboard/services/",
-              ) && (
-                <p className="mb-6 rounded-lg bg-brand-tint p-4 text-sm text-brand">
-                  Sign in with the invited Buyer account to review this service.
-                  We’ll return you to the review form after login.
-                </p>
-              )}
-              {passwordReset && <p role="status" className="mb-6 rounded-lg bg-brand-tint p-4 text-sm text-brand">Password reset successfully. Sign in with your new password.</p>}
-              {completionNotice && (
-                <p
-                  role="status"
-                  className="mb-6 rounded-lg bg-brand-tint p-4 text-brand"
-                >
-                  You have now met the minimum required vouches. Please sign in
-                  to restore full access.
-                </p>
-              )}
-              <SignInForm
-                onSubmit={handleSignIn}
-                isLoading={isPending}
-                serverError={serverError}
-              />
-            </div>
-          </div>
+      {(reviewNotice || passwordReset || completionNotice) && (
+        <div role="status" className="mb-6 space-y-2">
+          {reviewNotice && (
+            <Notice>Sign in with the invited Buyer account to review this service. We’ll return you to the review form after login.</Notice>
+          )}
+          {passwordReset && <Notice>Password reset successfully. Sign in with your new password.</Notice>}
+          {completionNotice && <Notice>You have now met the minimum required vouches. Please sign in to restore full access.</Notice>}
         </div>
-      </section>
-    </main>
+      )}
+
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <AuthCard>
+          <SignInForm onSubmit={handleSignIn} isLoading={isPending} serverError={serverError} />
+        </AuthCard>
+      </motion.div>
+
+      <AuthSwitch prompt="New here?" href="/auth/signup?role=BUYER" label="Create an account" />
+
+      <AuthPromises />
+    </AuthShell>
   );
+}
+
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-2xl border border-accent-line bg-accent-tint px-4 py-3 text-sm leading-5 text-accent-dark">{children}</p>;
 }

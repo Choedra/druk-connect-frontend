@@ -484,7 +484,7 @@ function ProviderCard({
     <div className="rounded-3xl border border-line bg-white p-5 shadow-[0_24px_60px_-30px_rgba(20,22,42,0.3)] sm:p-6">
       {/* Provider */}
       <div className="flex items-center gap-3.5">
-        <ProfileAvatar name={lister.name} imageUrl={lister.profileImageUrl} className="h-14 w-14 text-base" />
+        <ProfileAvatar tone="warm" name={lister.name} imageUrl={lister.profileImageUrl} className="h-14 w-14 text-base" />
 
         <div className="min-w-0">
           <h2 className="truncate text-lg font-extrabold tracking-[-0.01em]">{lister.name}</h2>
@@ -577,7 +577,7 @@ function VouchAvatar({ name, imageUrl, className = "" }: {
   imageUrl?: string | null;
   className?: string;
 }) {
-  return <ProfileAvatar name={name} imageUrl={imageUrl} className={`h-7 w-7 text-[10px] border-2 border-pine-soft ${className}`} />;
+  return <ProfileAvatar tone="warm" name={name} imageUrl={imageUrl} className={`h-7 w-7 text-[10px] border-2 border-pine-soft ${className}`} />;
 }
 
 function RatingSummary({
@@ -647,7 +647,7 @@ function ReviewCard({ review }: { review: ListingReview }) {
     <article className="rounded-2xl bg-cream p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <ProfileAvatar name={name} imageUrl={review.profileImageUrl} className="h-9 w-9 text-xs" />
+          <ProfileAvatar tone="warm" name={name} imageUrl={review.profileImageUrl} className="h-9 w-9 text-xs" />
           <div>
             <p className="text-sm font-bold">{name}</p>
             {typeof review.rating === "number" && (

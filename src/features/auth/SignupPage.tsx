@@ -12,12 +12,11 @@ import { useSignup } from "./hooks/useSignUp";
 
 import { AccountDetails } from "./ui/sign-up/AccountDetails";
 import { AgreeFinish } from "./ui/sign-up/AgreeFinish";
-import { AuthHeader } from "./ui/sign-up/AuthHeader";
-import { BrandPanel } from "./ui/sign-up/BrandPanel";
 import { ChooseRole } from "./ui/sign-up/ChooseRole";
 import { EmailVerification } from "./ui/sign-up/EmailVerification";
 import { MemberVouch } from "./ui/sign-up/MemberVouch";
-import { Header } from "../landing-page/ui/Header";
+import { SignupSteps } from "./ui/sign-up/SignupSteps";
+import { AuthShell } from "./ui/AuthShell";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type SignupRole = "LISTER" | "BUYER";
@@ -214,72 +213,53 @@ export default function SignupPage() {
    */
   if (!role) {
     return (
-      <main className="min-h-screen bg-background text-ink">
-        <Header />
-
-        <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl items-center px-6 py-14">
-          <ChooseRole onSelect={handleRoleSelect} />
-        </div>
-      </main>
+      <AuthShell>
+        <ChooseRole onSelect={handleRoleSelect} />
+      </AuthShell>
     );
   }
 
   return (
-    <main className="min-h-screen bg-background text-ink lg:flex">
-      <BrandPanel
-        role={role}
-        step={step}
-        firstName={signupData.firstName}
-        lastName={signupData.lastName}
-        email={signupData.email}
-      />
+    <AuthShell
+      // Before the account exists, back returns to the role choice.
+      onBack={step === 1 ? () => setRole(null) : undefined}
+      backLabel={step === 1 ? "Back to account type" : "Back to home"}
+      topSlot={<SignupSteps currentStep={step} totalSteps={totalSteps} />}
+    >
+        {/* STEP 1 — Account Details */}
+        {step === 1 && (
+          <AccountDetails role={role} onNext={handleAccountDetails} isLoading={isSigningUp} serverErrors={serverErrors} />
+        )}
 
-      <section className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[41%]">
-        <AuthHeader step={step} />
+        {/* STEP 2 — Email Verification */}
+        {step === 2 && userId && (
+          <EmailVerification
+            email={signupData.email}
+            userId={userId}
+            onNext={handleVerifyEmail}
+            isLoading={isVerifyingOtp}
+            error={verificationError}
+          />
+        )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="flex min-h-full justify-center px-6 pb-16 pt-8 sm:px-10 lg:px-12 lg:py-12">
-            <div className="w-full max-w-110 lg:my-auto">
-              {/* STEP 1 — Account Details */}
-              {step === 1 && (
-                <AccountDetails
-                  role={role}
-                  onNext={handleAccountDetails}
-                  isLoading={isSigningUp}
-                  serverErrors={serverErrors}
-                />
-              )}
+        {/* STEP 3 — Lister Vouch */}
+        {step === 3 && role === "LISTER" && <MemberVouch userId={userId} onNext={goToNextStep} />}
 
-              {/* STEP 2 — Email Verification */}
-              {step === 2 && userId && (
-                <EmailVerification
-                  email={signupData.email}
-                  userId={userId}
-                  onNext={handleVerifyEmail}
-                  isLoading={isVerifyingOtp}
-                  error={verificationError}
-                />
-              )}
-              {/* STEP 3 — Lister Vouch */}
-              {step === 3 && role === "LISTER" && (
-                <MemberVouch userId={userId} onNext={goToNextStep} />
-              )}
+        {/* STEP 3 — Buyer Finish */}
+        {step === 3 && role === "BUYER" && (
+          <AgreeFinish onFinish={handleFinish} role={role} isLoading={finishSignIn.isPending} />
+        )}
 
-              {finishError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-700">{finishError}</p>}
+        {/* STEP 4 — Lister Finish */}
+        {step === 4 && role === "LISTER" && (
+          <AgreeFinish onFinish={handleFinish} role={role} isLoading={finishSignIn.isPending} />
+        )}
 
-              {/* STEP 3 — Buyer Finish */}
-              {step === 3 && role === "BUYER" && (
-                <AgreeFinish onFinish={handleFinish} role={role} isLoading={finishSignIn.isPending} />
-              )}
-
-              {/* STEP 4 — Lister Finish */}
-              {step === 4 && role === "LISTER" && (
-                <AgreeFinish onFinish={handleFinish} role={role} isLoading={finishSignIn.isPending} />
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+        {finishError && (
+          <p role="alert" className="mt-4 rounded-2xl border border-danger/20 bg-danger-tint p-4 text-sm text-danger">
+            {finishError}
+          </p>
+        )}
+    </AuthShell>
   );
 }

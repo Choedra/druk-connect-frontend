@@ -11,6 +11,7 @@ import {
   StepHeading,
   cn,
 } from "../Primitives";
+import { AuthCard } from "../AuthShell";
 import { useResendOtp } from "../../hooks/useResendOtp";
 
 
@@ -388,7 +389,8 @@ export function EmailVerification({
     <div className="animate-step">
 
       <StepHeading
-        title="Check your inbox"
+        title="Check your"
+        accent="inbox"
         description={
           <>
             We sent a 4-digit
@@ -402,226 +404,229 @@ export function EmailVerification({
         }
       />
 
-      <form
-        onSubmit={
-          handleSubmit
-        }
-        noValidate
-      >
+      <AuthCard>
 
-        <fieldset>
+        <form
+          onSubmit={
+            handleSubmit
+          }
+          noValidate
+        >
 
-          <legend className="mb-2 text-[13.5px] font-medium text-ink">
-            Verification code
-          </legend>
+          <fieldset>
 
-          <div className="flex gap-2.5">
+            <legend className="mb-2 text-[13.5px] font-medium text-ink">
+              Verification code
+            </legend>
 
-            {otp.map(
-              (
-                digit,
-                index,
-              ) => (
+            <div className="flex gap-2.5">
 
-                <input
-                  key={
-                    index
-                  }
+              {otp.map(
+                (
+                  digit,
+                  index,
+                ) => (
 
-                  ref={(
-                    element,
-                  ) => {
-
-                    inputs.current[
+                  <input
+                    key={
                       index
-                    ] =
-                      element;
-                  }}
+                    }
 
-                  id={`otp-${index}`}
+                    ref={(
+                      element,
+                    ) => {
 
-                  type="text"
+                      inputs.current[
+                        index
+                      ] =
+                        element;
+                    }}
 
-                  inputMode="numeric"
+                    id={`otp-${index}`}
 
-                  autoComplete={
-                    index === 0
-                      ? "one-time-code"
-                      : "off"
-                  }
+                    type="text"
 
-                  maxLength={
-                    LENGTH
-                  }
+                    inputMode="numeric"
 
-                  value={
-                    digit
-                  }
+                    autoComplete={
+                      index === 0
+                        ? "one-time-code"
+                        : "off"
+                    }
 
-                  disabled={
-                    isLoading ||
-                    isResending
-                  }
+                    maxLength={
+                      LENGTH
+                    }
 
-                  aria-label={`Digit ${
-                    index + 1
-                  }`}
+                    value={
+                      digit
+                    }
 
-                  aria-invalid={
-                    Boolean(
-                      error,
-                    ) ||
-                    undefined
-                  }
+                    disabled={
+                      isLoading ||
+                      isResending
+                    }
 
-                  onChange={(
-                    event,
-                  ) =>
-                    handleChange(
-                      index,
+                    aria-label={`Digit ${
+                      index + 1
+                    }`}
+
+                    aria-invalid={
+                      Boolean(
+                        error,
+                      ) ||
+                      undefined
+                    }
+
+                    onChange={(
+                      event,
+                    ) =>
+                      handleChange(
+                        index,
+                        event
+                          .target
+                          .value,
+                      )
+                    }
+
+                    onKeyDown={(
+                      event,
+                    ) =>
+                      handleKeyDown(
+                        index,
+                        event,
+                      )
+                    }
+
+                    onFocus={(
+                      event,
+                    ) =>
                       event
                         .target
-                        .value,
-                    )
-                  }
+                        .select()
+                    }
 
-                  onKeyDown={(
-                    event,
-                  ) =>
-                    handleKeyDown(
-                      index,
-                      event,
-                    )
-                  }
+                    className={cn(
+                      "h-15.5 w-full min-w-0 rounded-xl border text-center text-[25px] font-bold text-ink outline-none transition",
 
-                  onFocus={(
-                    event,
-                  ) =>
-                    event
-                      .target
-                      .select()
-                  }
+                      "disabled:cursor-not-allowed disabled:opacity-60",
 
-                  className={cn(
-                    "h-15.5 w-full min-w-0 rounded-xl border text-center text-[25px] font-bold text-ink outline-none transition",
+                      error
+                        ? "border-danger bg-danger-tint focus:ring-[3.5px] focus:ring-danger/15"
+                        : "border-line bg-surface hover:border-line-strong focus:border-brand focus:ring-[3.5px] focus:ring-brand/15",
+                    )}
+                  />
+                ),
+              )}
 
-                    "disabled:cursor-not-allowed disabled:opacity-60",
+            </div>
 
-                    error
-                      ? "border-danger bg-danger-tint focus:ring-[3.5px] focus:ring-danger/15"
-                      : "border-line bg-surface hover:border-line-strong focus:border-brand focus:ring-[3.5px] focus:ring-brand/15",
-                  )}
-                />
-              ),
-            )}
+          </fieldset>
+
+          {error && (
+
+            <p
+              role="alert"
+              className="mt-3 text-[13px] leading-5 text-danger"
+            >
+              {error.message}
+            </p>
+
+          )}
+
+          {resendError && (
+
+            <p
+              role="alert"
+              className="mt-3 text-[13px] leading-5 text-danger"
+            >
+              {
+                resendError.message
+              }
+            </p>
+
+          )}
+
+          {resendSuccess && (
+
+            <p className="mt-3 text-[13px] leading-5 text-green-600">
+              {
+                resendSuccess
+              }
+            </p>
+
+          )}
+
+          <div className="mt-7">
+
+            <Button
+              type="submit"
+              fullWidth
+              disabled={
+                !isComplete ||
+                isResending
+              }
+              loading={
+                isLoading
+              }
+            >
+              {isLoading
+                ? "Verifying"
+                : "Verify and continue"}
+            </Button>
 
           </div>
 
-        </fieldset>
+          <p className="mt-5 text-center text-[13px] text-faint">
 
-        {error && (
+            {secondsLeft > 0 ? (
 
-          <p
-            role="alert"
-            className="mt-3 text-[13px] leading-5 text-danger"
-          >
-            {error.message}
+              <>
+                Didn&apos;t get
+                it? You can
+                resend in{" "}
+
+                <span className="tabular-nums text-muted">
+
+                  0:
+                  {String(
+                    secondsLeft,
+                  ).padStart(
+                    2,
+                    "0",
+                  )}
+
+                </span>
+              </>
+
+            ) : (
+
+              <button
+                type="button"
+
+                onClick={
+                  handleResend
+                }
+
+                disabled={
+                  isResending
+                }
+
+                className="font-medium text-brand underline decoration-brand-line underline-offset-[3px] transition hover:decoration-brand disabled:cursor-not-allowed disabled:opacity-60"
+              >
+
+                {isResending
+                  ? "Resending..."
+                  : "Resend the code"}
+
+              </button>
+            )}
+
           </p>
 
-        )}
+        </form>
 
-        {resendError && (
-
-          <p
-            role="alert"
-            className="mt-3 text-[13px] leading-5 text-danger"
-          >
-            {
-              resendError.message
-            }
-          </p>
-
-        )}
-
-        {resendSuccess && (
-
-          <p className="mt-3 text-[13px] leading-5 text-green-600">
-            {
-              resendSuccess
-            }
-          </p>
-
-        )}
-
-        <div className="mt-7">
-
-          <Button
-            type="submit"
-            fullWidth
-            disabled={
-              !isComplete ||
-              isResending
-            }
-            loading={
-              isLoading
-            }
-          >
-            {isLoading
-              ? "Verifying"
-              : "Verify and continue"}
-          </Button>
-
-        </div>
-
-        <p className="mt-5 text-center text-[13px] text-faint">
-
-          {secondsLeft > 0 ? (
-
-            <>
-              Didn&apos;t get
-              it? You can
-              resend in{" "}
-
-              <span className="tabular-nums text-muted">
-
-                0:
-                {String(
-                  secondsLeft,
-                ).padStart(
-                  2,
-                  "0",
-                )}
-
-              </span>
-            </>
-
-          ) : (
-
-            <button
-              type="button"
-
-              onClick={
-                handleResend
-              }
-
-              disabled={
-                isResending
-              }
-
-              className="font-medium text-brand underline decoration-brand-line underline-offset-[3px] transition hover:decoration-brand disabled:cursor-not-allowed disabled:opacity-60"
-            >
-
-              {isResending
-                ? "Resending..."
-                : "Resend the code"}
-
-            </button>
-          )}
-
-        </p>
-
-      </form>
-
+      </AuthCard>
     </div>
   );
 }
